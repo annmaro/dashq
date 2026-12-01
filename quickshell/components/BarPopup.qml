@@ -18,6 +18,15 @@ PanelWindow {
 
     property int popupLeft: 8
     property int popupTop: 52
+    property real animOffsetY: isOpen ? 0 : -14
+
+    Behavior on animOffsetY {
+        SpringAnimation {
+            spring: 4.0
+            damping: 0.26
+            epsilon: 0.25
+        }
+    }
 
     function updatePosition() {
         if (!anchorItem || anchorItem.width <= 0) return;
@@ -45,7 +54,7 @@ PanelWindow {
         left: true
     }
     margins.left: popupLeft
-    margins.top: popupTop
+    margins.top: Math.round(popupTop + animOffsetY)
 
     implicitWidth: popFrame.implicitWidth
     implicitHeight: popFrame.implicitHeight
