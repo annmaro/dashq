@@ -116,6 +116,7 @@ Item {
                 radius: 10
                 implicitHeight: 26
                 onClicked: {
+                    widget.notifications = [];
                     if (!clearProc.running) clearProc.running = true;
                 }
             }
