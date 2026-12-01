@@ -93,6 +93,17 @@ let
     text = builtins.readFile ../scripts/brightness.sh;
   };
 
+  dashqNetwork = writeShellApplication {
+    name = "dashq-network";
+    runtimeInputs = [
+      networkmanager
+      jq
+      gawk
+      coreutils
+    ];
+    text = builtins.readFile ../scripts/network.sh;
+  };
+
   dashqControlCenter = writeShellApplication {
     name = "dashq-controlcenter";
     runtimeInputs = [
@@ -119,6 +130,7 @@ let
     dashqNotifications
     dashqClipboard
     dashqBrightness
+    dashqNetwork
     dashqControlCenter
     brightnessctl
     cliphist

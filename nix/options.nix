@@ -97,6 +97,7 @@ in
             { source = "widgets/SysinfoWidget.qml"; order = 30; }
             { source = "widgets/ClipboardWidget.qml"; order = 40; }
             { source = "widgets/BrightnessWidget.qml"; order = 50; }
+            { source = "widgets/NetworkWidget.qml"; order = 55; }
             { source = "widgets/VolumeWidget.qml"; order = 60; }
             { source = "widgets/TrayWidget.qml"; order = 70; }
             { source = "widgets/NotificationsWidget.qml"; order = 80; }

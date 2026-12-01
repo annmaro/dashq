@@ -26,6 +26,7 @@ Singleton {
         "widgets/SysinfoWidget.qml",
         "widgets/ClipboardWidget.qml",
         "widgets/BrightnessWidget.qml",
+        "widgets/NetworkWidget.qml",
         "widgets/VolumeWidget.qml",
         "widgets/TrayWidget.qml",
         "widgets/NotificationsWidget.qml",
