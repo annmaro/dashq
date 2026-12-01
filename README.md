@@ -1,0 +1,1 @@
+dashq is a lightweight, modular desktop shell and overlay suite built with Quickshell and QML. Designed for Wayland dynamic tiling setups (MangoWM / Niri) on NixOS, it provides declarative configuration, instant hot-reloading, and tight desktop widget integration without the bulk.
