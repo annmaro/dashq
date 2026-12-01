@@ -1,9 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Wayland
 import "../Common"
 
-PopupWindow {
+PanelWindow {
     id: pop
     property var barRoot: null
     property Item anchorItem: null
@@ -15,39 +16,45 @@ PopupWindow {
         ? (barRoot.activePopup === popupName || barRoot.hoverPopup === popupName)
         : false
 
+    property int popupLeft: 8
+    property int popupTop: 52
+
+    function updatePosition() {
+        if (!anchorItem || anchorItem.width <= 0) return;
+        var pos = anchorItem.mapToItem(null, 0, 0);
+        var centerX = pos.x + anchorItem.width / 2;
+        var raw = Math.round(centerX - implicitWidth / 2);
+        var maxLeft = Math.max(8, Math.round((screen ? screen.width : 1920) - implicitWidth - 8));
+        popupLeft = Math.max(8, Math.min(raw, maxLeft));
+        popupTop = Math.round(pos.y + anchorItem.height + 8);
+    }
+
+    onIsOpenChanged: if (isOpen) updatePosition()
+    onImplicitWidthChanged: if (visible) updatePosition()
+
     visible: isOpen || popFrame.opacity > 0.01
     color: "transparent"
-    implicitWidth: popFrame.implicitWidth + 20
-    implicitHeight: popFrame.implicitHeight + 28
 
-    anchor {
-        item: anchorItem
-        edges: Edges.Bottom
-        gravity: Edges.Bottom
+    WlrLayershell.namespace: "dashq-popup"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+    anchors {
+        top: true
+        left: true
     }
+    margins.left: popupLeft
+    margins.top: popupTop
+
+    implicitWidth: popFrame.implicitWidth
+    implicitHeight: popFrame.implicitHeight
 
     Rectangle {
         id: popFrame
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: pop.isOpen ? 8 : -4
+        anchors.fill: parent
         opacity: pop.isOpen ? 1.0 : 0.0
-        scale: pop.isOpen ? 1.0 : 0.88
-        transformOrigin: Item.Top
 
-        Behavior on y {
-            SpringAnimation {
-                spring: 4.0
-                damping: 0.26
-                epsilon: 0.25
-            }
-        }
-        Behavior on scale {
-            SpringAnimation {
-                spring: 4.0
-                damping: 0.26
-                epsilon: 0.005
-            }
-        }
         Behavior on opacity {
             NumberAnimation {
                 duration: 160

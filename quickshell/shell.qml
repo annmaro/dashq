@@ -54,6 +54,35 @@ ShellRoot {
         }
     }
 
+    // Fullscreen transparent backdrop to dismiss active popup when clicking elsewhere
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            required property var modelData
+            screen: modelData
+            visible: root.activePopup !== ""
+
+            WlrLayershell.namespace: "dashq-backdrop"
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+            color: "transparent"
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                onPressed: root.activePopup = ""
+            }
+        }
+    }
+
     Variants {
         model: Quickshell.screens
 
