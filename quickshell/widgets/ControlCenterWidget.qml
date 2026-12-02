@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import Quickshell.Widgets
 import "../Common"
 import "../components"
 
@@ -12,6 +13,7 @@ Item {
 
     // Live system state
     property string userName: "user"
+    property string userIcon: ""
     property string hostName: "nixos"
     property string desktopName: "mango"
     property string uptimeStr: "up 0m"
@@ -304,7 +306,7 @@ Item {
 
     function triggerCardSecondaryAction(cardId) {
         if (cardId === "wifi" || cardId === "vpn") {
-            Quickshell.execDetached(["footclient", "-e", "nmtui"]);
+            Quickshell.execDetached(["footclient", "-e", "wlctl"]);
             if (barRoot) barRoot.activePopup = "";
         } else if (cardId === "disk") {
             Quickshell.execDetached(["footclient", "-e", "btop"]);
@@ -351,6 +353,7 @@ Item {
                 try {
                     var s = JSON.parse(data);
                     widget.userName = s.user || "user";
+                    widget.userIcon = s.userIcon || "";
                     widget.hostName = s.host || "nixos";
                     widget.desktopName = s.desktop || "mango";
                     widget.uptimeStr = s.uptime || "up 0m";
@@ -382,7 +385,7 @@ Item {
         stdout: SplitParser {
             onRead: data => {
                 if (data.trim() === "NO_VPN") {
-                    Quickshell.execDetached(["footclient", "-e", "nmtui"]);
+                    Quickshell.execDetached(["footclient", "-e", "wlctl"]);
                     if (widget.barRoot) widget.barRoot.activePopup = "";
                 }
             }
@@ -480,15 +483,25 @@ Item {
                     width: 48
                     height: 48
 
-                    Rectangle {
+                    ClippingRectangle {
                         anchors.fill: parent
                         radius: 24
                         color: Theme.cSurfaceHigh
                         border.color: Qt.rgba(Theme.cOutline.r, Theme.cOutline.g, Theme.cOutline.b, 0.3)
                         border.width: 1
 
+                        Image {
+                            id: userAvatarImg
+                            anchors.fill: parent
+                            fillMode: Image.PreserveAspectCrop
+                            source: widget.userIcon ? ("file://" + widget.userIcon) : ""
+                            visible: status === Image.Ready
+                            asynchronous: true
+                        }
+
                         Text {
                             anchors.centerIn: parent
+                            visible: userAvatarImg.status !== Image.Ready
                             text: "󰀄"
                             font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: 22
@@ -834,7 +847,7 @@ Item {
                         width: targetW
                         height: targetH
                         z: isDragging || isResizing ? 50 : 1
-                        radius: 18
+                        radius: Math.min(width, height) / 2
 
                         property real dragX: 0
                         property real dragY: 0
@@ -887,7 +900,7 @@ Item {
                             Rectangle {
                                 width: 38
                                 height: 38
-                                radius: 13
+                                radius: width / 2
                                 color: card.meta.active ? Theme.cPrimary : Theme.cSurfaceHigh
 
                                 Text {
@@ -1002,7 +1015,7 @@ Item {
                             height: 18
                             anchors.right: parent.right
                             anchors.bottom: parent.bottom
-                            anchors.margins: 3
+                            anchors.margins: 6
                             z: 10
                             opacity: (resizeMa.containsMouse || cardMa.containsMouse || card.isResizing) ? 0.85 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120 } }
@@ -1071,7 +1084,7 @@ Item {
                 Rectangle {
                     implicitWidth: jsonBtnText.implicitWidth + 14
                     implicitHeight: 22
-                    radius: 8
+                    radius: height / 2
                     color: jsonMa.containsMouse ? Theme.cSurfaceHighest : Theme.cSurfaceHigh
                     border.color: Qt.rgba(Theme.cOutline.r, Theme.cOutline.g, Theme.cOutline.b, 0.35)
                     border.width: 1

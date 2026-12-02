@@ -19,6 +19,7 @@
   cliphist,
   wl-clipboard,
   systemd,
+  wlctl ? null,
 }:
 
 let
@@ -108,6 +109,7 @@ let
     name = "dashq-controlcenter";
     runtimeInputs = [
       coreutils
+      systemd
       gawk
       gnugrep
       gnused
@@ -135,7 +137,8 @@ let
     brightnessctl
     cliphist
     wl-clipboard
-  ];
+  ]
+  ++ lib.optional (wlctl != null) wlctl;
 in
 stdenvNoCC.mkDerivation {
   pname = "dashq";

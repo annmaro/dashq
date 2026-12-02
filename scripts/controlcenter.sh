@@ -25,6 +25,13 @@ format_uptime() {
 case "$cmd" in
   status)
     user_name="${USER:-$(whoami)}"
+    user_icon=""
+    icon_path=$(busctl -j get-property org.freedesktop.Accounts "/org/freedesktop/Accounts/User$(id -u)" org.freedesktop.Accounts.User IconFile 2>/dev/null | jq -r '.data // empty' || true)
+    if [ -n "$icon_path" ] && [ -r "$icon_path" ]; then
+      user_icon="$icon_path"
+    elif [ -r "$HOME/.face" ]; then
+      user_icon="$HOME/.face"
+    fi
     host_name="$(uname -n 2>/dev/null || echo "nixos")"
     desktop_name="${XDG_CURRENT_DESKTOP:-mango}"
     uptime_str="$(format_uptime)"
@@ -74,6 +81,7 @@ case "$cmd" in
 
     jq -nc \
       --arg user "$user_name" \
+      --arg userIcon "$user_icon" \
       --arg host "$host_name" \
       --arg desktop "$desktop_name" \
       --arg uptime "$uptime_str" \
@@ -89,6 +97,7 @@ case "$cmd" in
       --arg diskText "$disk_text" \
       '{
         user: $user,
+        userIcon: $userIcon,
         host: $host,
         desktop: $desktop,
         uptime: $uptime,

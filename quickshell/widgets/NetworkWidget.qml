@@ -169,7 +169,7 @@ Item {
             : widget.signalIcon(widget.activeSignal, widget.wifiEnabled, widget.activeSsid !== "")
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
-                Quickshell.execDetached(["footclient", "-e", "nmtui"]);
+                Quickshell.execDetached(["footclient", "-e", "wlctl"]);
                 if (widget.barRoot) widget.barRoot.activePopup = "";
             } else if (widget.barRoot) {
                 widget.barRoot.togglePopup("network");
@@ -244,7 +244,7 @@ Item {
                     implicitWidth: 30
                     implicitHeight: 26
                     onClicked: {
-                        Quickshell.execDetached(["footclient", "-e", "nmtui"]);
+                        Quickshell.execDetached(["footclient", "-e", "wlctl"]);
                         if (widget.barRoot) widget.barRoot.activePopup = "";
                     }
                 }

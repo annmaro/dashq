@@ -18,13 +18,17 @@ PanelWindow {
 
     property int popupLeft: 8
     property int popupTop: 52
-    property real animOffsetY: isOpen ? 0 : -14
+    property real originX: popFrame.implicitWidth / 2
+    readonly property int animPadX: 12
+    readonly property int animPadTop: 10
+    readonly property int animPadBottom: 24
+    property real morph: isOpen ? 1.0 : 0.0
 
-    Behavior on animOffsetY {
+    Behavior on morph {
         SpringAnimation {
-            spring: 4.0
-            damping: 0.26
-            epsilon: 0.25
+            spring: 5.0
+            damping: 0.35
+            epsilon: 0.002
         }
     }
 
@@ -32,10 +36,13 @@ PanelWindow {
         if (!anchorItem || anchorItem.width <= 0) return;
         var pos = anchorItem.mapToItem(null, 0, 0);
         var centerX = pos.x + anchorItem.width / 2;
-        var raw = Math.round(centerX - implicitWidth / 2);
-        var maxLeft = Math.max(8, Math.round((screen ? screen.width : 1920) - implicitWidth - 8));
-        popupLeft = Math.max(8, Math.min(raw, maxLeft));
-        popupTop = Math.round(pos.y + anchorItem.height + 8);
+        var frameW = popFrame.implicitWidth;
+        var raw = Math.round(centerX - frameW / 2) - animPadX;
+        var minLeft = Math.max(0, 8 - animPadX);
+        var maxLeft = Math.max(minLeft, Math.round((screen ? screen.width : 1920) - frameW - 8 - animPadX));
+        popupLeft = Math.max(minLeft, Math.min(raw, maxLeft));
+        popupTop = Math.max(0, Math.round(pos.y + anchorItem.height + 8) - animPadTop);
+        originX = Math.max(0, Math.min(frameW, centerX - (popupLeft + animPadX)));
     }
 
     onIsOpenChanged: if (isOpen) updatePosition()
@@ -48,25 +55,42 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    BackgroundEffect.blurRegion: Region {
+        item: popFrame
+    }
 
     anchors {
         top: true
         left: true
     }
     margins.left: popupLeft
-    margins.top: Math.round(popupTop + animOffsetY)
+    margins.top: popupTop
 
-    implicitWidth: popFrame.implicitWidth
-    implicitHeight: popFrame.implicitHeight
+    implicitWidth: popFrame.implicitWidth + animPadX * 2
+    implicitHeight: popFrame.implicitHeight + animPadTop + animPadBottom
 
     Rectangle {
         id: popFrame
-        anchors.fill: parent
+        x: pop.animPadX
+        y: pop.animPadTop
+        width: implicitWidth
+        height: implicitHeight
         opacity: pop.isOpen ? 1.0 : 0.0
+        transform: [
+            Scale {
+                origin.x: pop.originX
+                origin.y: 0
+                xScale: 0.88 + 0.12 * pop.morph
+                yScale: 0.88 + 0.12 * pop.morph
+            },
+            Translate {
+                y: -8.0 * (1.0 - pop.morph)
+            }
+        ]
 
         Behavior on opacity {
             NumberAnimation {
-                duration: 160
+                duration: 200
                 easing.type: Easing.OutCubic
             }
         }

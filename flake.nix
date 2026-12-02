@@ -3,10 +3,18 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    wlctl = {
+      url = "github:aashish-thapa/wlctl";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
-    { self, nixpkgs }:
+    {
+      self,
+      nixpkgs,
+      wlctl,
+    }:
     let
       forEachLinuxSystem =
         fn:
@@ -15,7 +23,9 @@
         );
 
       mkDashqPkgs = pkgs: {
-        dashq = pkgs.callPackage ./nix/package.nix { };
+        dashq = pkgs.callPackage ./nix/package.nix {
+          wlctl = wlctl.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        };
       };
 
       mkModuleWithDashqPkgs =
@@ -58,6 +68,7 @@
               jq
               nil
               nixd
+              wlctl.packages.${system}.default
             ];
           };
         }
