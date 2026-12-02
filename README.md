@@ -2,6 +2,16 @@
 
 `dashq` is a lightweight, modular desktop shell and status bar suite built with [Quickshell](https://quickshell.outfoxxed.me/) and QML. Designed for Wayland dynamic tiling setups (MangoWM / Niri) on NixOS, it provides declarative configuration, instant hot-reloading, live Matugen theming, and tight desktop widget integration without the bulk.
 
+## Previews
+
+![Preview 5](assets/Preview5.png)
+
+![Preview 6](assets/Preview6.png)
+
+![Preview 7](assets/Preview7.png)
+
+![Preview 8](assets/Preview8.png)
+
 ## Features
 
 - **Modular Bar Layout**: Three configurable sections (`start`, `center`, `end`) with ordered QML widgets:
@@ -56,14 +66,4 @@ nix develop
 
 ## Credits
 
-- **dux-shell** — Credit for the visual design, looks, and feature inspiration.
-
-## Previews
-
-![Preview 5](assets/Preview5.png)
-
-![Preview 6](assets/Preview6.png)
-
-![Preview 7](assets/Preview7.png)
-
-![Preview 8](assets/Preview8.png)
+- **[dux-shell](https://github.com/duxlabs-dev/dux-shell)** — Credit for the visual design, looks, and feature inspiration.
