@@ -45,6 +45,34 @@ Singleton {
         { id: "disk", spanW: 2, spanH: 1 }
     ]
 
+    function expandHome(path) {
+        if (typeof path !== "string") return "";
+        if (path === "~") return Quickshell.env("HOME") || "";
+        if (path.indexOf("~/") === 0) {
+            return (Quickshell.env("HOME") || "") + path.slice(1);
+        }
+        return path;
+    }
+
+    function normalizeWidgets(list) {
+        if (!Array.isArray(list)) return null;
+        var hasObjects = list.some(function(item) {
+            return item && typeof item === "object" && typeof item.source === "string";
+        });
+        if (!hasObjects) {
+            return list.filter(function(item) { return typeof item === "string" && item !== ""; });
+        }
+        return list
+            .filter(function(item) { return item && typeof item.source === "string" && item.source !== ""; })
+            .slice()
+            .sort(function(a, b) {
+                var oa = typeof a.order === "number" ? a.order : 50;
+                var ob = typeof b.order === "number" ? b.order : 50;
+                return oa - ob;
+            })
+            .map(function(item) { return item.source; });
+    }
+
     function applyText(rawText) {
         if (!rawText || rawText.trim() === "") return;
         try {
@@ -52,16 +80,19 @@ Singleton {
             if (data.bar) {
                 if (typeof data.bar.opacity === "number") barOpacity = data.bar.opacity;
                 if (data.bar.widgets) {
-                    if (Array.isArray(data.bar.widgets.start)) startWidgets = data.bar.widgets.start;
-                    if (Array.isArray(data.bar.widgets.center)) centerWidgets = data.bar.widgets.center;
-                    if (Array.isArray(data.bar.widgets.end)) endWidgets = data.bar.widgets.end;
+                    var s = normalizeWidgets(data.bar.widgets.start);
+                    var c = normalizeWidgets(data.bar.widgets.center);
+                    var e = normalizeWidgets(data.bar.widgets.end);
+                    if (s) startWidgets = s;
+                    if (c) centerWidgets = c;
+                    if (e) endWidgets = e;
                 }
             }
             if (data.weather && typeof data.weather.hideCity === "boolean") {
                 weatherHideCity = data.weather.hideCity;
             }
             if (typeof data.matugenPath === "string" && data.matugenPath !== "") {
-                matugenPath = data.matugenPath;
+                matugenPath = expandHome(data.matugenPath);
             }
             if (data.controlCenter && Array.isArray(data.controlCenter.layout) && data.controlCenter.layout.length > 0) {
                 controlCenterLayout = data.controlCenter.layout;

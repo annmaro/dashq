@@ -14,7 +14,7 @@ Item {
     // Live system state
     property string userName: "user"
     property string userIcon: ""
-    property string hostName: "nixos"
+    property string hostName: "linux"
     property string desktopName: "mango"
     property string uptimeStr: "up 0m"
     property int brightnessPct: 50
@@ -354,7 +354,7 @@ Item {
                     var s = JSON.parse(data);
                     widget.userName = s.user || "user";
                     widget.userIcon = s.userIcon || "";
-                    widget.hostName = s.host || "nixos";
+                    widget.hostName = s.host || "linux";
                     widget.desktopName = s.desktop || "mango";
                     widget.uptimeStr = s.uptime || "up 0m";
                     if (typeof s.brightness === "number") widget.brightnessPct = s.brightness;

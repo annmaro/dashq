@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -euo pipefail
 
 RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
@@ -32,8 +33,8 @@ case "$cmd" in
     elif [ -r "$HOME/.face" ]; then
       user_icon="$HOME/.face"
     fi
-    host_name="$(uname -n 2>/dev/null || echo "nixos")"
-    desktop_name="${XDG_CURRENT_DESKTOP:-mango}"
+    host_name="$(uname -n 2>/dev/null || echo "linux")"
+    desktop_name="${XDG_CURRENT_DESKTOP:-unknown}"
     uptime_str="$(format_uptime)"
 
     bright_pct=$(brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d '%' || true)
@@ -137,7 +138,13 @@ case "$cmd" in
     fi
     ;;
   toggle-night)
-    toggle-night-mode >/dev/null 2>&1 || true
+    if command -v toggle-night-mode >/dev/null 2>&1; then
+      toggle-night-mode >/dev/null 2>&1 || true
+    elif pgrep -x wlsunset >/dev/null 2>&1; then
+      pkill -x wlsunset >/dev/null 2>&1 || true
+    elif command -v wlsunset >/dev/null 2>&1; then
+      nohup wlsunset >/dev/null 2>&1 &
+    fi
     ;;
   toggle-vpn)
     active_vpn=$(nmcli -t -f NAME,TYPE connection show --active 2>/dev/null | awk -F: '$2=="vpn" || $2=="wireguard" {print $1; exit}' || true)

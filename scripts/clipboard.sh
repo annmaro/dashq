@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -euo pipefail
 
 cliphist list 2>/dev/null | head -n 5 | jq -R -s -c '

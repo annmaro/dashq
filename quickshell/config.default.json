@@ -1,0 +1,44 @@
+{
+  "bar": {
+    "opacity": 0.78,
+    "widgets": {
+      "start": [
+        "widgets/LauncherWidget.qml",
+        "widgets/TagsWidget.qml",
+        "widgets/FocusedWidget.qml"
+      ],
+      "center": [
+        "widgets/ClockWidget.qml",
+        "widgets/MusicWidget.qml"
+      ],
+      "end": [
+        "widgets/BatteryWidget.qml",
+        "widgets/WeatherWidget.qml",
+        "widgets/SysinfoWidget.qml",
+        "widgets/ClipboardWidget.qml",
+        "widgets/BrightnessWidget.qml",
+        "widgets/NetworkWidget.qml",
+        "widgets/VolumeWidget.qml",
+        "widgets/TrayWidget.qml",
+        "widgets/NotificationsWidget.qml",
+        "widgets/ControlCenterWidget.qml"
+      ]
+    }
+  },
+  "weather": {
+    "hideCity": true
+  },
+  "matugenPath": "~/.config/quickshell/MatugenColors.qml",
+  "controlCenter": {
+    "layout": [
+      { "id": "wifi", "spanW": 2, "spanH": 1 },
+      { "id": "audio_out", "spanW": 2, "spanH": 1 },
+      { "id": "bluetooth", "spanW": 2, "spanH": 1 },
+      { "id": "audio_in", "spanW": 2, "spanH": 1 },
+      { "id": "dnd", "spanW": 2, "spanH": 1 },
+      { "id": "nightmode", "spanW": 2, "spanH": 1 },
+      { "id": "vpn", "spanW": 2, "spanH": 1 },
+      { "id": "disk", "spanW": 2, "spanH": 1 }
+    ]
+  }
+}

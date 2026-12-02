@@ -7,11 +7,47 @@ import "../Common"
 Item {
     id: widget
     property var barRoot: null
-    property var tagStates: ({ "1": "empty", "2": "empty", "3": "empty" })
-    property var tagIds: [1, 2, 3]
+    property var tagStates: ({})
+    property var tagIds: []
 
-    implicitWidth: tagsRow.implicitWidth
-    implicitHeight: tagsRow.implicitHeight
+    readonly property string compositor: {
+        if (Quickshell.env("NIRI_SOCKET")) return "niri";
+        if (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")) return "hyprland";
+        if (Quickshell.env("SWAYSOCK")) return "sway";
+        var d = (Quickshell.env("XDG_CURRENT_DESKTOP") || "").toLowerCase();
+        if (d.indexOf("niri") !== -1) return "niri";
+        if (d.indexOf("hypr") !== -1) return "hyprland";
+        if (d.indexOf("sway") !== -1) return "sway";
+        return "mango";
+    }
+
+    function switchTag(id) {
+        if (compositor === "niri") {
+            Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", String(id)]);
+        } else if (compositor === "hyprland") {
+            Quickshell.execDetached(["hyprctl", "dispatch", "workspace", String(id)]);
+        } else if (compositor === "sway") {
+            Quickshell.execDetached(["swaymsg", "workspace", "number", String(id)]);
+        } else {
+            Quickshell.execDetached(["mmsg", "dispatch", "view," + id]);
+        }
+    }
+
+    function stepTag(delta) {
+        if (compositor === "niri") {
+            Quickshell.execDetached(["niri", "msg", "action", delta < 0 ? "focus-workspace-up" : "focus-workspace-down"]);
+        } else if (compositor === "hyprland") {
+            Quickshell.execDetached(["hyprctl", "dispatch", "workspace", delta < 0 ? "r-1" : "r+1"]);
+        } else if (compositor === "sway") {
+            Quickshell.execDetached(["swaymsg", "workspace", delta < 0 ? "prev" : "next"]);
+        } else {
+            Quickshell.execDetached(["mmsg", "dispatch", delta < 0 ? "viewtoleft,0" : "viewtoright,0"]);
+        }
+    }
+
+    visible: tagIds.length > 0
+    implicitWidth: visible ? tagsRow.implicitWidth : 0
+    implicitHeight: visible ? tagsRow.implicitHeight : 0
 
     Process {
         command: ["dashq-tags"]
@@ -38,9 +74,9 @@ Item {
         acceptedButtons: Qt.NoButton
         onWheel: wheel => {
             if (wheel.angleDelta.y > 0) {
-                Quickshell.execDetached(["mmsg", "dispatch", "viewtoleft,0"]);
+                widget.stepTag(-1);
             } else if (wheel.angleDelta.y < 0) {
-                Quickshell.execDetached(["mmsg", "dispatch", "viewtoright,0"]);
+                widget.stepTag(1);
             }
         }
     }
@@ -101,7 +137,7 @@ Item {
                     id: tagMa
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: Quickshell.execDetached(["mmsg", "dispatch", "view," + modelData])
+                    onClicked: widget.switchTag(modelData)
                 }
             }
         }
