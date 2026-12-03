@@ -56,7 +56,11 @@ PanelWindow {
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     BackgroundEffect.blurRegion: Region {
-        item: popFrame
+        x: pop.animPadX
+        y: pop.animPadX
+        width: pop.isOpen ? popFrame.width : 0
+        height: pop.isOpen ? popFrame.height : 0
+        radius: pop.islandRadius
     }
 
     anchors {
