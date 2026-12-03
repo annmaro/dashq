@@ -36,13 +36,12 @@ for hw in /sys/class/hwmon/hwmon*; do
       fi
     done
   elif [ "$hw_name" = "k10temp" ] || [ "$hw_name" = "zenpower" ]; then
-    for inp in "$hw"/temp1_input; do
-      if [ -r "$inp" ]; then
-        raw=$(cat "$inp")
-        temp=$((raw / 1000))
-        break 2
-      fi
-    done
+    inp="$hw/temp1_input"
+    if [ -r "$inp" ]; then
+      raw=$(cat "$inp")
+      temp=$((raw / 1000))
+      break
+    fi
   fi
 done
 
