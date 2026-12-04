@@ -77,7 +77,7 @@ in
           cfg.systemd.target
           "fnott.service"
         ];
-        ConditionEnvironment = "WAYLAND_DISPLAY";
+        ConditionEnvironment = "DBUS_SESSION_BUS_ADDRESS";
       };
       Service = {
         ExecStart = "${cfg.package}/bin/dashq-notify-logger";
