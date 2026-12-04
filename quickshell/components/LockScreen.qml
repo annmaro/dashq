@@ -28,7 +28,7 @@ Scope {
     property string hostName: Quickshell.env("HOSTNAME") || "localhost"
     readonly property string homeDir: Quickshell.env("HOME") || ""
     readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
-    readonly property string facePath: homeDir ? (homeDir + "/.face") : ""
+    property string facePath: ""
     property int screenshotVersion: 0
 
     readonly property var playingPlayer: {
@@ -151,6 +151,23 @@ Scope {
         onLoaded: {
             var h = text().trim();
             if (h !== "") lockRoot.hostName = h;
+        }
+    }
+
+    Process {
+        id: avatarProc
+        running: true
+        command: [
+            "sh", "-c",
+            "for c in \"/var/lib/AccountsService/icons/${USER:-$(whoami)}\" \"$HOME/.face\" \"$HOME/.face.icon\"; do " +
+            "  if [ -n \"$c\" ] && [ -r \"$c\" ]; then printf '%s' \"$c\"; exit 0; fi; " +
+            "done"
+        ]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var p = text.trim();
+                if (p !== "") lockRoot.facePath = p;
+            }
         }
     }
 
@@ -419,15 +436,31 @@ Scope {
                             color: Theme.cSurfaceHigh
                             border.color: Qt.rgba(Theme.cPrimary.r, Theme.cPrimary.g, Theme.cPrimary.b, 0.65)
                             border.width: 2
-                            clip: true
 
                             Image {
                                 id: avatarImg
                                 anchors.fill: parent
+                                anchors.margins: 2
                                 fillMode: Image.PreserveAspectCrop
                                 source: lockRoot.facePath !== "" ? ("file://" + lockRoot.facePath) : ""
-                                visible: status === Image.Ready
+                                visible: false
                                 asynchronous: true
+                            }
+
+                            Rectangle {
+                                id: avatarMask
+                                anchors.fill: avatarImg
+                                radius: width / 2
+                                visible: false
+                                layer.enabled: true
+                            }
+
+                            MultiEffect {
+                                anchors.fill: avatarImg
+                                source: avatarImg
+                                visible: avatarImg.status === Image.Ready
+                                maskEnabled: true
+                                maskSource: avatarMask
                             }
 
                             Text {
