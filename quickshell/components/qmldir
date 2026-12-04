@@ -1,3 +1,4 @@
 module components
 PillButton 1.0 PillButton.qml
 BarPopup 1.0 BarPopup.qml
+LockScreen 1.0 LockScreen.qml

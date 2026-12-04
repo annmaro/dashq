@@ -40,5 +40,12 @@
       { "id": "vpn", "spanW": 2, "spanH": 1 },
       { "id": "disk", "spanW": 2, "spanH": 1 }
     ]
+  },
+  "lock": {
+    "pamConfig": "login",
+    "backgroundMode": "screenshot",
+    "backgroundPath": "",
+    "blurStrength": 0.85,
+    "showSeconds": false
   }
 }

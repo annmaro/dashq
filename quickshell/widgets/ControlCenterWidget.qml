@@ -609,8 +609,12 @@ Item {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                Quickshell.execDetached(["swaylock"]);
-                                if (widget.barRoot) widget.barRoot.activePopup = "";
+                                if (widget.barRoot && typeof widget.barRoot.lockScreen === "function") {
+                                    widget.barRoot.lockScreen();
+                                } else {
+                                    Quickshell.execDetached(["dashq-lock"]);
+                                    if (widget.barRoot) widget.barRoot.activePopup = "";
+                                }
                             }
                         }
                     }

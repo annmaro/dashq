@@ -32,6 +32,7 @@ declare -A SCRIPTS=(
   [dashq-brightness]="brightness.sh"
   [dashq-clipboard]="clipboard.sh"
   [dashq-controlcenter]="controlcenter.sh"
+  [dashq-lock]="lock.sh"
   [dashq-network]="network.sh"
   [dashq-notifications]="notifications.sh"
   [dashq-notify-logger]="notify-logger.sh"

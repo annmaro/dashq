@@ -20,8 +20,9 @@
   - **End**: Battery, Weather, System Info, Clipboard History, Brightness, Network, Volume, System Tray, Notifications, Control Center
 - **Customizable Control Center**: Declarative grid layout (`wifi`, `audio_out`, `bluetooth`, `audio_in`, `dnd`, `nightmode`, `vpn`, `disk`, and more) with configurable column/row spans (`spanW`, `spanH`).
 - **Live Matugen Theming**: Watches `MatugenColors.qml` for automatic color scheme updates.
+- **Built-in Lockscreen**: Hyprlock-style Wayland session lock (`ext-session-lock-v1`) with PAM authentication, blurred screen/wallpaper background, clock, avatar, battery/media status, and `dashq lock` / `dashq-lock` CLI support (no `swaylock` required).
 - **Declarative NixOS / Home Manager Integration**: Provided as a Nix flake with a `homeModules.dashq` module, `config.json` generation, and optional `systemd` user service.
-- **IPC Support**: Toggle bar popups programmatically via Quickshell's `popup` IPC handler.
+- **IPC Support**: Toggle bar popups (`popup toggle <name>`) and lock the session (`lock lock`) programmatically via Quickshell IPC.
 
 ## Installation & Usage
 
@@ -68,7 +69,7 @@ See [`nix/options.nix`](nix/options.nix) for all available options (`bar.widgets
 - `fnott` (notification center & DND toggle)
 - `wlsunset` (optional, night mode toggle)
 - `matugen` (optional, live color scheme generation)
-- Optional launcher/utilities referenced by bar buttons: `fuzzel`, `swaylock`, `foot`, `btop`, `thunar`
+- Optional launcher/utilities referenced by bar buttons: `fuzzel`, `foot`, `btop`, `thunar`
 
 **Arch Linux:**
 ```bash
@@ -111,7 +112,9 @@ To record notification history for the Notifications widget, start `dashq-notify
 
 #### 3. Configuration (JSON)
 
-Non-Nix users can edit `~/.config/dashq/config.json` directly (changes hot-reload automatically). See [`quickshell/config.default.json`](quickshell/config.default.json) for all available keys (`bar.opacity`, `bar.widgets`, `weather.hideCity`, `matugenPath`, `controlCenter.layout`). If `config.json` is missing or omits optional keys, `dashq` falls back to its built-in defaults.
+Non-Nix users can edit `~/.config/dashq/config.json` directly (changes hot-reload automatically). See [`quickshell/config.default.json`](quickshell/config.default.json) for all available keys (`bar.opacity`, `bar.widgets`, `weather.hideCity`, `matugenPath`, `controlCenter.layout`, `lock`). If `config.json` is missing or omits optional keys, `dashq` falls back to its built-in defaults.
+
+To bind the built-in lockscreen in your compositor or idle daemon (`swayidle`, `hypridle`, etc.), run `dashq-lock` (or `dashq lock` on NixOS).
 
 ### Running Locally (Nix)
 

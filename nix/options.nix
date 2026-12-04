@@ -143,5 +143,41 @@ in
         '';
       };
     };
+
+    lock = {
+      pamConfig = mkOption {
+        type = types.str;
+        default = "login";
+        description = "PAM service name under /etc/pam.d/ used to authenticate the lockscreen.";
+      };
+
+      backgroundMode = mkOption {
+        type = types.enum [
+          "screenshot"
+          "image"
+          "solid"
+        ];
+        default = "screenshot";
+        description = "Lockscreen background source: blurred screen capture, custom image, or Matugen solid surface.";
+      };
+
+      backgroundPath = mkOption {
+        type = types.str;
+        default = "";
+        description = "Path to a custom lockscreen background image (used when backgroundMode is \"image\" or as fallback).";
+      };
+
+      blurStrength = mkOption {
+        type = types.float;
+        default = 0.85;
+        description = "Background blur strength (0.0 to 1.0).";
+      };
+
+      showSeconds = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Whether to display seconds in the lockscreen clock.";
+      };
+    };
   };
 }

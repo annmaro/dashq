@@ -165,6 +165,12 @@ stdenvNoCC.mkDerivation {
     #!${stdenvNoCC.shell}
     export PATH="$out/bin:\$PATH"
     case "\''${1:-}" in
+      lock)
+        if ${lib.getExe quickshell} ipc -p "$out/share/quickshell/dashq" call lock lock >/dev/null 2>&1; then
+          exit 0
+        fi
+        exec ${lib.getExe quickshell} -p "$out/share/quickshell/dashq/lock.qml"
+        ;;
       ipc|list|kill|log)
         sub="\$1"
         shift
@@ -176,6 +182,12 @@ stdenvNoCC.mkDerivation {
     esac
     EOF
     chmod +x $out/bin/dashq
+
+    cat > $out/bin/dashq-lock <<EOF
+    #!${stdenvNoCC.shell}
+    exec "$out/bin/dashq" lock "\$@"
+    EOF
+    chmod +x $out/bin/dashq-lock
 
     runHook postInstall
   '';

@@ -9,6 +9,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import "Common"
+import "components"
 
 ShellRoot {
     id: root
@@ -52,6 +53,27 @@ ShellRoot {
         function toggle(name: string): void {
             root.togglePopup(name);
         }
+    }
+
+    function lockScreen() {
+        hoverCloseTimer.stop();
+        hoverPopup = "";
+        activePopup = "";
+        lockScreenItem.lock();
+    }
+
+    IpcHandler {
+        target: "lock"
+        function lock(): void {
+            root.lockScreen();
+        }
+        function isLocked(): bool {
+            return lockScreenItem.locked;
+        }
+    }
+
+    LockScreen {
+        id: lockScreenItem
     }
 
     // Fullscreen transparent backdrop to dismiss active popup when clicking elsewhere

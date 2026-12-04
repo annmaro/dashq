@@ -44,6 +44,11 @@ Singleton {
         { id: "vpn", spanW: 2, spanH: 1 },
         { id: "disk", spanW: 2, spanH: 1 }
     ]
+    property string lockPamConfig: "login"
+    property string lockBackgroundMode: "screenshot"
+    property string lockBackgroundPath: ""
+    property real lockBlurStrength: 0.85
+    property bool lockShowSeconds: false
 
     function expandHome(path) {
         if (typeof path !== "string") return "";
@@ -96,6 +101,23 @@ Singleton {
             }
             if (data.controlCenter && Array.isArray(data.controlCenter.layout) && data.controlCenter.layout.length > 0) {
                 controlCenterLayout = data.controlCenter.layout;
+            }
+            if (data.lock) {
+                if (typeof data.lock.pamConfig === "string" && data.lock.pamConfig !== "") {
+                    lockPamConfig = data.lock.pamConfig;
+                }
+                if (typeof data.lock.backgroundMode === "string" && data.lock.backgroundMode !== "") {
+                    lockBackgroundMode = data.lock.backgroundMode;
+                }
+                if (typeof data.lock.backgroundPath === "string") {
+                    lockBackgroundPath = expandHome(data.lock.backgroundPath);
+                }
+                if (typeof data.lock.blurStrength === "number") {
+                    lockBlurStrength = Math.max(0.0, Math.min(1.0, data.lock.blurStrength));
+                }
+                if (typeof data.lock.showSeconds === "boolean") {
+                    lockShowSeconds = data.lock.showSeconds;
+                }
             }
         } catch (e) {}
     }

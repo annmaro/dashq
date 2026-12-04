@@ -29,6 +29,15 @@ let
         inherit (c) id spanW spanH;
       }) cfg.controlCenter.layout;
     };
+    lock = {
+      inherit (cfg.lock)
+        pamConfig
+        backgroundMode
+        backgroundPath
+        blurStrength
+        showSeconds
+        ;
+    };
   };
 in
 {
