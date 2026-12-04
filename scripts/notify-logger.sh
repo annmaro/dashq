@@ -9,35 +9,139 @@ touch "$LOG_FILE"
 today="$(date +%Y-%m-%d)"
 if [ -s "$LOG_FILE" ]; then
   tmp="$(mktemp "$RUNTIME_DIR/dashq-notifications.XXXXXX")"
-  jq -c --arg today "$today" 'select(.date == $today)' "$LOG_FILE" > "$tmp" 2>/dev/null || true
+  python3 -c '
+import json, sys
+today, src, dst = sys.argv[1], sys.argv[2], sys.argv[3]
+kept = []
+with open(src, "r", encoding="utf-8", errors="replace") as f:
+    for line in f:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+            if isinstance(obj, dict) and obj.get("date") == today:
+                kept.append(json.dumps(obj, separators=(",", ":"), ensure_ascii=False))
+        except Exception:
+            pass
+with open(dst, "w", encoding="utf-8") as f:
+    if kept:
+        f.write("\n".join(kept) + "\n")
+' "$today" "$LOG_FILE" "$tmp" 2>/dev/null || true
   cat "$tmp" > "$LOG_FILE"
   rm -f "$tmp"
 fi
 
-busctl --user monitor --json=short \
-  --match="type='method_call',interface='org.freedesktop.Notifications',member='Notify'" |
-while IFS= read -r line; do
-  today="$(date +%Y-%m-%d)"
-  now_time="$(date +%H:%M)"
-  nid="$(date +%s%N)"
+dbus-monitor --session "eavesdrop='true',type='method_call',interface='org.freedesktop.Notifications',member='Notify'" |
+python3 -u -c '
+import json
+import sys
+import time
+from datetime import datetime
 
-  entry="$(printf '%s\n' "$line" | jq -c \
-    --arg id "$nid" \
-    --arg date "$today" \
-    --arg time "$now_time" '
-    select(.member == "Notify" and (.payload.data | type == "array") and (.payload.data | length >= 5))
-    | {
-        id: $id,
-        date: $date,
-        time: $time,
-        app: ((.payload.data[0] // "") | if . == "" then "System" else . end),
-        summary: (.payload.data[3] // ""),
-        body: (.payload.data[4] // ""),
-        urgency: (.payload.data[6].urgency.data // 1)
-      }
-  ' 2>/dev/null || true)"
+log_file = sys.argv[1]
 
-  if [ -n "$entry" ]; then
-    printf '%s\n' "$entry" >> "$LOG_FILE"
-  fi
-done
+state = None
+buf = []
+app = ""
+summary = ""
+body = ""
+urgency = 1
+in_urgency = False
+
+def strip_str_lines(lines):
+    text = "\n".join(lines)
+    if text.endswith("\""):
+        text = text[:-1]
+    return text
+
+def emit():
+    now = datetime.now()
+    entry = {
+        "id": str(time.time_ns()),
+        "date": now.strftime("%Y-%m-%d"),
+        "time": now.strftime("%H:%M"),
+        "app": app if app else "System",
+        "summary": summary,
+        "body": body,
+        "urgency": urgency,
+    }
+    with open(log_file, "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, separators=(",", ":"), ensure_ascii=False) + "\n")
+
+for raw in sys.stdin:
+    line = raw.rstrip("\r\n")
+
+    if line.startswith(("method call ", "method return ", "signal ", "error ")) and " time=" in line:
+        if line.startswith("method call ") and "interface=org.freedesktop.Notifications" in line and "member=Notify" in line:
+            state = "arg0_wait"
+            buf = []
+            app = ""
+            summary = ""
+            body = ""
+            urgency = 1
+            in_urgency = False
+        else:
+            state = None
+        continue
+
+    if state is None:
+        continue
+
+    if state == "arg0_wait":
+        if line.startswith("   string \""):
+            buf = [line[11:]]
+            state = "arg0_app"
+    elif state == "arg0_app":
+        if line.startswith("   uint32 "):
+            app = strip_str_lines(buf)
+            state = "arg2_wait"
+        else:
+            buf.append(line)
+    elif state == "arg2_wait":
+        if line.startswith("   string \""):
+            state = "arg2_icon"
+    elif state == "arg2_icon":
+        if line.startswith("   string \""):
+            buf = [line[11:]]
+            state = "arg3_summary"
+    elif state == "arg3_summary":
+        if line.startswith("   string \""):
+            summary = strip_str_lines(buf)
+            buf = [line[11:]]
+            state = "arg4_body"
+        else:
+            buf.append(line)
+    elif state == "arg4_body":
+        if line == "   array [":
+            body = strip_str_lines(buf)
+            state = "arg5_actions"
+        else:
+            buf.append(line)
+    elif state == "arg5_actions":
+        if line == "   ]":
+            state = "arg6_wait"
+    elif state == "arg6_wait":
+        if line == "   array [":
+            state = "arg6_hints"
+    elif state == "arg6_hints":
+        if line == "   ]":
+            state = "arg7_timeout"
+        else:
+            stripped = line.strip()
+            if stripped == "string \"urgency\"":
+                in_urgency = True
+            elif in_urgency:
+                if stripped.startswith("variant"):
+                    parts = stripped.split()
+                    if parts:
+                        try:
+                            urgency = int(parts[-1])
+                        except ValueError:
+                            pass
+                in_urgency = False
+    elif state == "arg7_timeout":
+        if line.startswith("   int32 "):
+            emit()
+            state = None
+' "$LOG_FILE"

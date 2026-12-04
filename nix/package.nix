@@ -6,6 +6,7 @@
   writeText,
   quickshell,
   python3,
+  dbus,
   jq,
   coreutils,
   gawk,
@@ -58,8 +59,8 @@ let
   dashqNotifyLogger = writeShellApplication {
     name = "dashq-notify-logger";
     runtimeInputs = [
-      systemd
-      jq
+      dbus
+      python3
       coreutils
     ];
     text = builtins.readFile ../scripts/notify-logger.sh;
