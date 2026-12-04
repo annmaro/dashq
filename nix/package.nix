@@ -18,6 +18,7 @@
   bluez,
   fnott,
   cliphist,
+  grim,
   wl-clipboard,
   systemd,
   wlctl ? null,
@@ -137,6 +138,7 @@ let
     dashqControlCenter
     brightnessctl
     cliphist
+    grim
     wl-clipboard
   ]
   ++ lib.optional (wlctl != null) wlctl;

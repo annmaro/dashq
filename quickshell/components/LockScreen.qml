@@ -27,7 +27,9 @@ Scope {
     readonly property string userName: Quickshell.env("USER") || "user"
     property string hostName: Quickshell.env("HOSTNAME") || "localhost"
     readonly property string homeDir: Quickshell.env("HOME") || ""
+    readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
     readonly property string facePath: homeDir ? (homeDir + "/.face") : ""
+    property int screenshotVersion: 0
 
     readonly property var playingPlayer: {
         var players = Mpris.players.values;
@@ -50,7 +52,7 @@ Scope {
     }
 
     function lock() {
-        if (sessionLock.locked) return;
+        if (sessionLock.locked || captureProc.running) return;
         passwordBuffer = "";
         pendingPassword = "";
         hasPendingPassword = false;
@@ -58,10 +60,34 @@ Scope {
         showPassword = false;
         errorMessage = "";
         now = new Date();
+
+        if (Config.lockBackgroundMode === "screenshot") {
+            var screens = Quickshell.screens;
+            var names = [];
+            for (var i = 0; i < screens.length; i++) {
+                if (screens[i] && screens[i].name) {
+                    names.push(screens[i].name);
+                }
+            }
+            if (names.length > 0) {
+                captureProc.command = [
+                    "sh",
+                    "-c",
+                    "dir=\"$1\"; shift; for s in \"$@\"; do grim -o \"$s\" \"$dir/dashq-lock-$s.png\" 2>/dev/null || true; done",
+                    "sh",
+                    lockRoot.runtimeDir
+                ].concat(names);
+                captureTimeout.restart();
+                captureProc.running = true;
+                return;
+            }
+        }
+
         sessionLock.locked = true;
     }
 
     function unlock() {
+        captureTimeout.stop();
         passwordBuffer = "";
         pendingPassword = "";
         hasPendingPassword = false;
@@ -70,7 +96,29 @@ Scope {
         if (pam.active) {
             pam.abort();
         }
-        sessionLock.unlock();
+        sessionLock.locked = false;
+    }
+
+    Process {
+        id: captureProc
+        onExited: (exitCode, exitStatus) => {
+            captureTimeout.stop();
+            lockRoot.screenshotVersion += 1;
+            if (!sessionLock.locked) {
+                sessionLock.locked = true;
+            }
+        }
+    }
+
+    Timer {
+        id: captureTimeout
+        interval: 600
+        repeat: false
+        onTriggered: {
+            if (!sessionLock.locked) {
+                sessionLock.locked = true;
+            }
+        }
     }
 
     function submitPassword() {
@@ -194,7 +242,7 @@ Scope {
                 Rectangle {
                     anchors.fill: parent
                     visible: Config.lockBackgroundMode === "solid"
-                        || (!screenCapture.hasContent && bgImage.status !== Image.Ready)
+                        || bgImage.status !== Image.Ready
                     gradient: Gradient {
                         GradientStop { position: 0.0; color: Qt.rgba(Theme.cPrimary.r, Theme.cPrimary.g, Theme.cPrimary.b, 0.14) }
                         GradientStop { position: 0.55; color: Qt.rgba(Theme.cSurfaceSolid.r, Theme.cSurfaceSolid.g, Theme.cSurfaceSolid.b, 0.0) }
@@ -202,28 +250,30 @@ Scope {
                     }
                 }
 
-                // Background source (Screencopy or custom wallpaper image)
+                // Background source (pre-lock grim capture or custom wallpaper image)
                 Item {
                     id: bgSource
                     anchors.fill: parent
-                    visible: false
-
-                    ScreencopyView {
-                        id: screenCapture
-                        anchors.fill: parent
-                        captureSource: Config.lockBackgroundMode === "screenshot" ? surface.screen : null
-                        live: false
-                        visible: Config.lockBackgroundMode === "screenshot" && hasContent
-                    }
+                    visible: Config.lockBackgroundMode !== "solid" && bgImage.status === Image.Ready
 
                     Image {
                         id: bgImage
                         anchors.fill: parent
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
-                        source: Config.lockBackgroundPath !== "" ? ("file://" + Config.lockBackgroundPath) : ""
-                        visible: (Config.lockBackgroundMode === "image" || (Config.lockBackgroundMode === "screenshot" && !screenCapture.hasContent))
-                            && status === Image.Ready
+                        cache: false
+                        source: {
+                            if (Config.lockBackgroundMode === "screenshot") {
+                                if (lockRoot.screenshotVersion > 0 && surface.screen && surface.screen.name) {
+                                    return "file://" + lockRoot.runtimeDir + "/dashq-lock-" + surface.screen.name + ".png?v=" + lockRoot.screenshotVersion;
+                                }
+                                return Config.lockBackgroundPath !== "" ? ("file://" + Config.lockBackgroundPath) : "";
+                            }
+                            if (Config.lockBackgroundMode === "image" && Config.lockBackgroundPath !== "") {
+                                return "file://" + Config.lockBackgroundPath;
+                            }
+                            return "";
+                        }
                     }
                 }
 
@@ -231,8 +281,7 @@ Scope {
                 MultiEffect {
                     anchors.fill: parent
                     source: bgSource
-                    visible: (Config.lockBackgroundMode === "screenshot" && screenCapture.hasContent)
-                        || (Config.lockBackgroundMode !== "solid" && bgImage.status === Image.Ready)
+                    visible: bgSource.visible
                     blurEnabled: Config.lockBlurStrength > 0
                     blur: Config.lockBlurStrength
                     blurMax: 64
