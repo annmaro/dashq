@@ -63,6 +63,12 @@ in
     };
 
     bar = {
+      preset = mkOption {
+        type = types.str;
+        default = "default";
+        description = "Bar layout preset name (e.g. default, hyde-classic, hyde-02-sysinfo, hyde-03-split, hyde-07-media, hyde-dock, hyde-12-mpris, hyde-15-cava, hyde-minimal, hyde-bottom, khing-leaf, macos-menu, or a custom preset under ~/.config/dashq/layouts/).";
+      };
+
       opacity = mkOption {
         type = types.float;
         default = 0.78;

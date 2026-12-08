@@ -13,6 +13,7 @@ let
 
   dashqConfig = {
     bar = {
+      preset = cfg.bar.preset;
       opacity = cfg.bar.opacity;
       widgets = {
         start = sortWidgets cfg.bar.widgets.start;
