@@ -83,7 +83,7 @@ Item {
 
     RowLayout {
         id: tagsRow
-        spacing: 3
+        spacing: 6
 
         Repeater {
             model: widget.tagIds
@@ -94,12 +94,12 @@ Item {
                 readonly property bool isOccupied: st === "occupied"
                 readonly property bool isUrgent: st === "urgent"
 
-                radius: 0
-                implicitHeight: 28
-                implicitWidth: Math.max(28, tagLbl.implicitWidth + 16)
+                radius: height / 2
+                implicitHeight: 12
+                implicitWidth: isActive ? 30 : (isOccupied ? 18 : 12)
                 Behavior on implicitWidth {
                     SpringAnimation {
-                        spring: 4.2
+                        spring: 4.5
                         damping: 0.30
                         epsilon: 0.5
                     }
@@ -108,35 +108,18 @@ Item {
                     ColorAnimation { duration: 140 }
                 }
                 color: tagMa.containsMouse
-                    ? Qt.rgba(Theme.cPrimary.r, Theme.cPrimary.g, Theme.cPrimary.b, 0.25)
+                    ? Qt.rgba(Theme.cPrimary.r, Theme.cPrimary.g, Theme.cPrimary.b, 0.70)
                     : isActive ? Theme.cPrimary
                     : isUrgent ? Theme.cError
-                    : isOccupied ? Qt.rgba(Theme.cSecondary.r, Theme.cSecondary.g, Theme.cSecondary.b, 0.28)
-                    : "transparent"
-
-                Rectangle {
-                    visible: isActive
-                    anchors.bottom: parent.bottom
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    height: 2
-                    color: "#000000"
-                }
-
-                Text {
-                    id: tagLbl
-                    anchors.centerIn: parent
-                    text: isUrgent ? ("! " + modelData) : String(modelData)
-                    font.family: "DejaVu Sans"
-                    font.pixelSize: 15
-                    font.weight: (isActive || isUrgent) ? Font.Bold : Font.Normal
-                    color: isActive ? "#000000" : isUrgent ? Theme.cSurfaceSolid : Theme.cOnSurface
-                }
+                    : isOccupied ? Qt.rgba(Theme.cOnSurface.r, Theme.cOnSurface.g, Theme.cOnSurface.b, 0.42)
+                    : Qt.rgba(Theme.cOnSurface.r, Theme.cOnSurface.g, Theme.cOnSurface.b, 0.18)
 
                 MouseArea {
                     id: tagMa
                     anchors.fill: parent
+                    anchors.margins: -4
                     hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: widget.switchTag(modelData)
                 }
             }

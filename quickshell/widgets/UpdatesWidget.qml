@@ -1,0 +1,50 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import "../Common"
+import "../components"
+
+Item {
+    id: widget
+    property var barRoot: null
+    property int updateCount: 0
+
+    implicitWidth: btn.implicitWidth
+    implicitHeight: btn.implicitHeight
+
+    Process {
+        id: checkProc
+        command: ["sh", "-c", "(command -v checkupdates >/dev/null 2>&1 && checkupdates || pacman -Qu 2>/dev/null) | wc -l"]
+        running: true
+        stdout: SplitParser {
+            onRead: data => {
+                var n = parseInt(data.trim(), 10);
+                if (!isNaN(n)) widget.updateCount = n;
+            }
+        }
+    }
+
+    Timer {
+        interval: 1800000
+        running: true
+        repeat: true
+        onTriggered: checkProc.running = true
+    }
+
+    PillButton {
+        id: btn
+        barRoot: widget.barRoot
+        text: widget.updateCount > 0 ? ("󰮯 " + widget.updateCount) : "󰏗"
+        fontFamily: "JetBrainsMono Nerd Font"
+        fontSize: 14
+        bg: widget.updateCount > 0 ? Theme.cSecondary : Theme.cSurfaceLow
+        fg: widget.updateCount > 0 ? Theme.cOnPrimary : Theme.cOnSurface
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) {
+                checkProc.running = true;
+            } else {
+                Quickshell.execDetached(["footclient", "-e", "sh", "-c", "paru -Syu; printf 'Press Enter to close...'; read -r _"]);
+            }
+        }
+    }
+}

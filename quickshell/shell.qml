@@ -14,9 +14,9 @@ import "components"
 ShellRoot {
     id: root
 
-    // Shared popup state across bar widgets
     property string activePopup: ""
     property string hoverPopup: ""
+    readonly property int barHeightHint: Config.barHeight
     signal popupOpened(string name)
 
     Timer {
@@ -55,6 +55,34 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "bar"
+        function setPreset(name: string): void {
+            Config.setPreset(name);
+        }
+        function nextPreset(): void {
+            Config.nextPreset();
+        }
+        function prevPreset(): void {
+            Config.prevPreset();
+        }
+        function setStyle(style: string): void {
+            Config.setStyle(style);
+        }
+        function setPosition(pos: string): void {
+            Config.setPosition(pos);
+        }
+        function setGroupShape(shape: string): void {
+            Config.setGroupShape(shape);
+        }
+        function setBorderStyle(border: string): void {
+            Config.setBorderStyle(border);
+        }
+        function setTransparent(flag: bool): void {
+            Config.setTransparent(flag);
+        }
+    }
+
     function lockScreen() {
         hoverCloseTimer.stop();
         hoverPopup = "";
@@ -74,6 +102,14 @@ ShellRoot {
 
     LockScreen {
         id: lockScreenItem
+    }
+
+    ThemePopup {
+        barRoot: root
+    }
+
+    BarPresetPopup {
+        barRoot: root
     }
 
     // Fullscreen transparent backdrop to dismiss active popup when clicking elsewhere
@@ -113,38 +149,52 @@ ShellRoot {
             required property var modelData
             screen: modelData
 
+            readonly property bool isIslandMode: Config.barStyle === "islands" || Config.barStyle === "dock"
+            readonly property bool isBottom: Config.barPosition === "bottom"
+
             WlrLayershell.namespace: "dashq"
             anchors {
-                top: true
+                top: !barWin.isBottom
+                bottom: barWin.isBottom
                 left: true
                 right: true
             }
-            implicitHeight: 44
+            margins {
+                top: (!barWin.isBottom && barWin.isIslandMode) ? (Config.barMargin.top || 0) : 0
+                bottom: (barWin.isBottom && barWin.isIslandMode) ? (Config.barMargin.bottom || 0) : 0
+                left: barWin.isIslandMode ? (Config.barMargin.horizontal || 0) : 0
+                right: barWin.isIslandMode ? (Config.barMargin.horizontal || 0) : 0
+            }
+            implicitHeight: Config.barHeight
             color: "transparent"
 
             Rectangle {
                 id: barBg
                 anchors.fill: parent
-                color: Theme.cSurface
+                color: barWin.isIslandMode ? "transparent" : Theme.cSurface
 
+                // Hairline separator for full / macOS bars
                 Rectangle {
+                    visible: !barWin.isIslandMode
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.bottom: parent.bottom
+                    anchors.top: barWin.isBottom ? parent.top : undefined
+                    anchors.bottom: barWin.isBottom ? undefined : parent.bottom
                     height: 1
-                    color: Qt.rgba(Theme.cOutline.r, Theme.cOutline.g, Theme.cOutline.b, 0.25)
+                    color: Qt.rgba(Theme.cOutline.r, Theme.cOutline.g, Theme.cOutline.b, Config.barStyle === "macos" ? 0.18 : 0.25)
                 }
 
-                // START SECTION
+                // FULL / MACOS START SECTION
                 RowLayout {
                     id: startBox
+                    visible: !barWin.isIslandMode
                     anchors.left: parent.left
-                    anchors.leftMargin: 12
+                    anchors.leftMargin: Config.barStyle === "macos" ? 10 : 12
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 4
+                    spacing: Config.barStyle === "macos" ? 2 : 4
 
                     Repeater {
-                        model: Config.startWidgets
+                        model: barWin.isIslandMode ? [] : Config.startWidgets
                         delegate: Loader {
                             required property string modelData
                             Layout.alignment: Qt.AlignVCenter
@@ -157,15 +207,15 @@ ShellRoot {
                     }
                 }
 
-                // CENTER SECTION
+                // FULL / MACOS CENTER SECTION
                 RowLayout {
                     id: centerBox
+                    visible: !barWin.isIslandMode && centerBox.implicitWidth > 0
                     anchors.centerIn: parent
-                    visible: centerBox.implicitWidth > 0
                     spacing: 5
 
                     Repeater {
-                        model: Config.centerWidgets
+                        model: barWin.isIslandMode ? [] : Config.centerWidgets
                         delegate: Loader {
                             required property string modelData
                             Layout.alignment: Qt.AlignVCenter
@@ -178,16 +228,17 @@ ShellRoot {
                     }
                 }
 
-                // END SECTION
+                // FULL / MACOS END SECTION
                 RowLayout {
                     id: endBox
+                    visible: !barWin.isIslandMode
                     anchors.right: parent.right
-                    anchors.rightMargin: 12
+                    anchors.rightMargin: Config.barStyle === "macos" ? 10 : 12
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 5
+                    spacing: Config.barStyle === "macos" ? 3 : 5
 
                     Repeater {
-                        model: Config.endWidgets
+                        model: barWin.isIslandMode ? [] : Config.endWidgets
                         delegate: Loader {
                             required property string modelData
                             Layout.alignment: Qt.AlignVCenter
@@ -196,6 +247,68 @@ ShellRoot {
                                 if ("barRoot" in item) item.barRoot = root;
                                 if ("barWindow" in item) item.barWindow = barWin;
                             }
+                        }
+                    }
+                }
+
+                // ISLANDS / DOCK START GROUPS
+                RowLayout {
+                    visible: barWin.isIslandMode && Config.barStyle !== "dock"
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 8
+
+                    Repeater {
+                        model: barWin.isIslandMode ? (Config.barGroups.start || []) : []
+                        delegate: BarIsland {
+                            required property var modelData
+                            barRoot: root
+                            barWindow: barWin
+                            widgets: modelData.widgets || []
+                            shape: modelData.shape || Config.barGroupShape
+                            borderStyle: modelData.borderStyle || ""
+                            isTransparent: modelData.transparent === 1 ? true : (modelData.transparent === 0 ? false : Config.barTransparent)
+                        }
+                    }
+                }
+
+                // ISLANDS / DOCK CENTER GROUPS
+                RowLayout {
+                    visible: barWin.isIslandMode
+                    anchors.centerIn: parent
+                    spacing: 8
+
+                    Repeater {
+                        model: barWin.isIslandMode ? (Config.barGroups.center || []) : []
+                        delegate: BarIsland {
+                            required property var modelData
+                            barRoot: root
+                            barWindow: barWin
+                            widgets: modelData.widgets || []
+                            shape: modelData.shape || Config.barGroupShape
+                            borderStyle: modelData.borderStyle || ""
+                            isTransparent: modelData.transparent === 1 ? true : (modelData.transparent === 0 ? false : Config.barTransparent)
+                        }
+                    }
+                }
+
+                // ISLANDS / DOCK END GROUPS
+                RowLayout {
+                    visible: barWin.isIslandMode && Config.barStyle !== "dock"
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 8
+
+                    Repeater {
+                        model: barWin.isIslandMode ? (Config.barGroups.end || []) : []
+                        delegate: BarIsland {
+                            required property var modelData
+                            barRoot: root
+                            barWindow: barWin
+                            widgets: modelData.widgets || []
+                            shape: modelData.shape || Config.barGroupShape
+                            borderStyle: modelData.borderStyle || ""
+                            isTransparent: modelData.transparent === 1 ? true : (modelData.transparent === 0 ? false : Config.barTransparent)
                         }
                     }
                 }

@@ -1,0 +1,49 @@
+{
+  "bar": {
+    "style": "islands",
+    "position": "top",
+    "height": 40,
+    "radius": 16,
+    "buttonRadius": 10,
+    "groupShape": "pill",
+    "margin": {
+      "top": 2,
+      "bottom": 0,
+      "horizontal": 6
+    },
+    "groups": {
+      "start": [
+        {
+          "widgets": [
+            "widgets/TagsWidget.qml"
+          ]
+        }
+      ],
+      "center": [
+        {
+          "widgets": [
+            "widgets/MusicWidget.qml",
+            "widgets/ClockWidget.qml",
+            "widgets/WeatherWidget.qml"
+          ]
+        }
+      ],
+      "end": [
+        {
+          "widgets": [
+            "widgets/BrightnessWidget.qml",
+            "widgets/VolumeWidget.qml",
+            "widgets/TrayWidget.qml",
+            "widgets/BatteryWidget.qml",
+            "widgets/KeybindsWidget.qml",
+            "widgets/ClipboardWidget.qml",
+            "widgets/NightModeWidget.qml",
+            "widgets/NotificationsWidget.qml",
+            "widgets/ControlCenterWidget.qml",
+            "widgets/PowerWidget.qml"
+          ]
+        }
+      ]
+    }
+  }
+}

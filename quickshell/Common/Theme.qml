@@ -10,26 +10,50 @@ Singleton {
     property var matugenObj: null
     property int matugenVersion: 0
 
-    readonly property color cSurface: Qt.rgba(0, 0, 0, Config.barOpacity)
-    readonly property color cSurfaceSolid: matugenObj ? matugenObj.surface : "#1c1c21"
-    readonly property color cSurfaceContainer: matugenObj
-        ? (matugenObj.background ? matugenObj.background : Qt.rgba(matugenObj.surface.r, matugenObj.surface.g, matugenObj.surface.b, 0.70))
-        : Qt.rgba(0.11, 0.11, 0.13, 0.70)
-    readonly property color cSurfaceLow: matugenObj && matugenObj.surfaceContainerLow
-        ? Qt.rgba(matugenObj.surfaceContainerLow.r, matugenObj.surfaceContainerLow.g, matugenObj.surfaceContainerLow.b, 0.55)
-        : Qt.rgba(0.12, 0.12, 0.14, 0.55)
+    readonly property var ov: Config.barThemeOverride
+    readonly property color cSurfaceSolid: (ov && ov.surface)
+        ? ov.surface
+        : (matugenObj ? matugenObj.surface : "#1c1c21")
+    readonly property bool isDark: (0.2126 * cSurfaceSolid.r + 0.7152 * cSurfaceSolid.g + 0.0722 * cSurfaceSolid.b) < 0.5
+
+    readonly property color cSurface: (ov && ov.barBg)
+        ? ov.barBg
+        : (isDark
+            ? Qt.rgba(cSurfaceSolid.r * 0.35, cSurfaceSolid.g * 0.35, cSurfaceSolid.b * 0.35, Config.barOpacity)
+            : Qt.rgba(cSurfaceSolid.r, cSurfaceSolid.g, cSurfaceSolid.b, Config.barOpacity))
+
+    readonly property color cSurfaceContainer: (ov && ov.surfaceContainer)
+        ? ov.surfaceContainer
+        : (matugenObj
+            ? (matugenObj.background ? matugenObj.background : Qt.rgba(matugenObj.surface.r, matugenObj.surface.g, matugenObj.surface.b, 0.78))
+            : Qt.rgba(0.11, 0.11, 0.13, 0.78))
+    readonly property color cSurfaceLow: (ov && ov.surfaceLow)
+        ? ov.surfaceLow
+        : (matugenObj && matugenObj.surfaceContainerLow
+            ? Qt.rgba(matugenObj.surfaceContainerLow.r, matugenObj.surfaceContainerLow.g, matugenObj.surfaceContainerLow.b, 0.65)
+            : Qt.rgba(0.12, 0.12, 0.14, 0.65))
     readonly property color cSurfaceHigh: matugenObj && matugenObj.surfaceContainerHigh
-        ? Qt.rgba(matugenObj.surfaceContainerHigh.r, matugenObj.surfaceContainerHigh.g, matugenObj.surfaceContainerHigh.b, 0.70)
-        : Qt.rgba(0.17, 0.17, 0.20, 0.70)
+        ? Qt.rgba(matugenObj.surfaceContainerHigh.r, matugenObj.surfaceContainerHigh.g, matugenObj.surfaceContainerHigh.b, 0.78)
+        : Qt.rgba(0.17, 0.17, 0.20, 0.78)
     readonly property color cSurfaceHighest: matugenObj && matugenObj.surfaceContainerHighest
-        ? Qt.rgba(matugenObj.surfaceContainerHighest.r, matugenObj.surfaceContainerHighest.g, matugenObj.surfaceContainerHighest.b, 0.80)
-        : Qt.rgba(0.21, 0.21, 0.25, 0.80)
-    readonly property color cPrimary: matugenObj ? matugenObj.primary : "#d8a657"
-    readonly property color cOnPrimary: matugenObj ? matugenObj.onPrimary : "#1c1c21"
+        ? Qt.rgba(matugenObj.surfaceContainerHighest.r, matugenObj.surfaceContainerHighest.g, matugenObj.surfaceContainerHighest.b, 0.86)
+        : Qt.rgba(0.21, 0.21, 0.25, 0.86)
+
+    readonly property color cPrimary: (ov && ov.primary)
+        ? ov.primary
+        : (matugenObj ? matugenObj.primary : "#d8a657")
+    readonly property color cOnPrimary: (ov && ov.onPrimary)
+        ? ov.onPrimary
+        : (matugenObj && matugenObj.onPrimary ? matugenObj.onPrimary : (matugenObj && matugenObj.on_primary ? matugenObj.on_primary : "#1c1c21"))
     readonly property color cSecondary: matugenObj ? matugenObj.secondary : "#a9b665"
+    readonly property color cTertiary: (matugenObj && matugenObj.tertiary) ? matugenObj.tertiary : cSecondary
     readonly property color cError: matugenObj ? matugenObj.error : "#ea6962"
-    readonly property color cOutline: matugenObj ? matugenObj.outline : "#665c54"
-    readonly property color cOnSurface: "#ffffff"
+    readonly property color cOutline: (ov && ov.outline)
+        ? ov.outline
+        : (matugenObj ? matugenObj.outline : "#665c54")
+    readonly property color cOnSurface: (ov && ov.onSurface)
+        ? ov.onSurface
+        : (matugenObj && matugenObj.onSurface ? matugenObj.onSurface : "#ffffff")
     readonly property color cOnSurfaceVar: (matugenObj && matugenObj.onSurfaceVariant) ? matugenObj.onSurfaceVariant : "#b0aeb8"
 
     function loadMatugenColors() {

@@ -14,14 +14,17 @@ Rectangle {
     property int fontWeight: Font.DemiBold
     property string fontFamily: "DejaVu Sans"
     property string hoverPopupName: ""
+    property bool keyFocused: false
     signal clicked(var mouse)
     signal wheeled(var wheel)
 
-    radius: 0
+    radius: Config.barButtonRadius
     color: ma.containsMouse ? hoverBg : bg
+    border.width: keyFocused ? 2 : 0
+    border.color: bg === Theme.cPrimary ? Theme.cOnSurface : Theme.cPrimary
     implicitHeight: 28
     implicitWidth: lbl.implicitWidth + 16
-    scale: ma.pressed ? 0.93 : (ma.containsMouse ? 1.04 : 1.0)
+    scale: ma.pressed ? 0.93 : ((ma.containsMouse || keyFocused) ? 1.04 : 1.0)
 
     Behavior on scale {
         SpringAnimation {

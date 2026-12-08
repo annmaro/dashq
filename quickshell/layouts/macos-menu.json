@@ -1,0 +1,33 @@
+{
+  "bar": {
+    "style": "macos",
+    "position": "top",
+    "height": 34,
+    "opacity": 0.88,
+    "buttonRadius": 6,
+    "margin": {
+      "top": 0,
+      "bottom": 0,
+      "horizontal": 0
+    },
+    "widgets": {
+      "start": [
+        "widgets/LauncherWidget.qml",
+        "widgets/FocusedWidget.qml",
+        "widgets/MacMenuWidget.qml"
+      ],
+      "center": [],
+      "end": [
+        "widgets/TrayWidget.qml",
+        "widgets/NetworkWidget.qml",
+        "widgets/BrightnessWidget.qml",
+        "widgets/VolumeWidget.qml",
+        "widgets/BatteryWidget.qml",
+        "widgets/WeatherWidget.qml",
+        "widgets/ClockWidget.qml",
+        "widgets/NotificationsWidget.qml",
+        "widgets/ControlCenterWidget.qml"
+      ]
+    }
+  }
+}

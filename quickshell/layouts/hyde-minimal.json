@@ -1,0 +1,48 @@
+{
+  "bar": {
+    "style": "islands",
+    "position": "top",
+    "height": 40,
+    "radius": 16,
+    "buttonRadius": 10,
+    "groupShape": "pill",
+    "margin": {
+      "top": 2,
+      "bottom": 0,
+      "horizontal": 6
+    },
+    "groups": {
+      "start": [
+        {
+          "widgets": [
+            "widgets/LauncherWidget.qml",
+            "widgets/TagsWidget.qml",
+            "widgets/TaskbarWidget.qml"
+          ]
+        }
+      ],
+      "center": [
+        {
+          "widgets": [
+            "widgets/NightModeWidget.qml",
+            "widgets/ClockWidget.qml",
+            "widgets/WeatherWidget.qml"
+          ]
+        }
+      ],
+      "end": [
+        {
+          "widgets": [
+            "widgets/BrightnessWidget.qml",
+            "widgets/VolumeWidget.qml",
+            "widgets/NetworkWidget.qml",
+            "widgets/TrayWidget.qml",
+            "widgets/BatteryWidget.qml",
+            "widgets/NotificationsWidget.qml",
+            "widgets/ControlCenterWidget.qml"
+          ]
+        }
+      ]
+    }
+  }
+}

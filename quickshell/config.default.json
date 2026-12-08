@@ -1,27 +1,77 @@
 {
   "bar": {
+    "preset": "default",
     "opacity": 0.78,
     "widgets": {
       "start": [
-        "widgets/LauncherWidget.qml",
-        "widgets/TagsWidget.qml",
-        "widgets/FocusedWidget.qml"
+        {
+          "source": "widgets/LauncherWidget.qml",
+          "order": 10
+        },
+        {
+          "source": "widgets/CpuTempWidget.qml",
+          "order": 20
+        },
+        {
+          "source": "widgets/TagsWidget.qml",
+          "order": 30
+        },
+        {
+          "source": "widgets/FocusedWidget.qml",
+          "order": 40
+        }
       ],
       "center": [
-        "widgets/ClockWidget.qml",
-        "widgets/MusicWidget.qml"
+        {
+          "source": "widgets/ClockWidget.qml",
+          "order": 10
+        },
+        {
+          "source": "widgets/MusicWidget.qml",
+          "order": 20
+        }
       ],
       "end": [
-        "widgets/BatteryWidget.qml",
-        "widgets/WeatherWidget.qml",
-        "widgets/SysinfoWidget.qml",
-        "widgets/ClipboardWidget.qml",
-        "widgets/BrightnessWidget.qml",
-        "widgets/NetworkWidget.qml",
-        "widgets/VolumeWidget.qml",
-        "widgets/TrayWidget.qml",
-        "widgets/NotificationsWidget.qml",
-        "widgets/ControlCenterWidget.qml"
+        {
+          "source": "widgets/BatteryWidget.qml",
+          "order": 10
+        },
+        {
+          "source": "widgets/WeatherWidget.qml",
+          "order": 20
+        },
+        {
+          "source": "widgets/SysinfoWidget.qml",
+          "order": 30
+        },
+        {
+          "source": "widgets/ClipboardWidget.qml",
+          "order": 40
+        },
+        {
+          "source": "widgets/BrightnessWidget.qml",
+          "order": 50
+        },
+        {
+          "source": "widgets/VolumeWidget.qml",
+          "order": 60
+        },
+        {
+          "source": "widgets/NetworkWidget.qml",
+          "order": 65
+        },
+        {
+          "source": "widgets/TrayWidget.qml",
+          "order": 70
+        },
+        {
+          "source": "widgets/NotificationsWidget.qml",
+          "order": 80
+        },
+        {
+          "source": "widgets/ControlCenterWidget.qml",
+          "order": 90
+        }
       ]
     }
   },
@@ -31,14 +81,46 @@
   "matugenPath": "~/.config/quickshell/MatugenColors.qml",
   "controlCenter": {
     "layout": [
-      { "id": "wifi", "spanW": 2, "spanH": 1 },
-      { "id": "audio_out", "spanW": 2, "spanH": 1 },
-      { "id": "bluetooth", "spanW": 2, "spanH": 1 },
-      { "id": "audio_in", "spanW": 2, "spanH": 1 },
-      { "id": "dnd", "spanW": 2, "spanH": 1 },
-      { "id": "nightmode", "spanW": 2, "spanH": 1 },
-      { "id": "vpn", "spanW": 2, "spanH": 1 },
-      { "id": "disk", "spanW": 2, "spanH": 1 }
+      {
+        "id": "wifi",
+        "spanW": 2,
+        "spanH": 1
+      },
+      {
+        "id": "audio_out",
+        "spanW": 2,
+        "spanH": 1
+      },
+      {
+        "id": "bluetooth",
+        "spanW": 2,
+        "spanH": 1
+      },
+      {
+        "id": "audio_in",
+        "spanW": 2,
+        "spanH": 1
+      },
+      {
+        "id": "dnd",
+        "spanW": 2,
+        "spanH": 1
+      },
+      {
+        "id": "nightmode",
+        "spanW": 2,
+        "spanH": 1
+      },
+      {
+        "id": "vpn",
+        "spanW": 2,
+        "spanH": 1
+      },
+      {
+        "id": "disk",
+        "spanW": 2,
+        "spanH": 1
+      }
     ]
   },
   "lock": {
