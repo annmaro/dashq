@@ -188,11 +188,34 @@ Singleton {
         else if (pBar.groups) endWidgets = [];
 
         var gSrc = pBar.groups || baseBar.groups || {};
-        barGroups = {
+        var mergedGroups = {
             start: normalizeGroups(gSrc.start, startWidgets, gShape),
             center: normalizeGroups(gSrc.center, centerWidgets, gShape),
             end: normalizeGroups(gSrc.end, endWidgets, gShape)
         };
+
+        var musicSrc = "widgets/MusicWidget.qml";
+        var hasFlatMusic = startWidgets.indexOf(musicSrc) !== -1
+            || centerWidgets.indexOf(musicSrc) !== -1
+            || endWidgets.indexOf(musicSrc) !== -1;
+        if (!hasFlatMusic) {
+            centerWidgets = centerWidgets.concat([musicSrc]);
+        }
+
+        var hasGroupMusic = ["start", "center", "end"].some(function(sec) {
+            return mergedGroups[sec].some(function(g) {
+                return g.widgets && g.widgets.indexOf(musicSrc) !== -1;
+            });
+        });
+        if (!hasGroupMusic) {
+            mergedGroups.center = mergedGroups.center.concat([{
+                shape: gShape,
+                borderStyle: "",
+                transparent: -1,
+                widgets: [musicSrc]
+            }]);
+        }
+        barGroups = mergedGroups;
 
         if (base.weather && typeof base.weather.hideCity === "boolean") {
             weatherHideCity = base.weather.hideCity;

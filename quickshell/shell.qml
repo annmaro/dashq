@@ -104,6 +104,8 @@ ShellRoot {
         id: lockScreenItem
     }
 
+    PolkitDialog {}
+
     ThemePopup {
         barRoot: root
     }

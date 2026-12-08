@@ -54,6 +54,10 @@ Rectangle {
         return Qt.rgba(Theme.cOutline.r, Theme.cOutline.g, Theme.cOutline.b, 0.28);
     }
 
+    readonly property bool isMusicOnly: widgets.length === 1 && widgets[0] === "widgets/MusicWidget.qml"
+    property var _musicItem: null
+
+    visible: !isMusicOnly || (_musicItem !== null && _musicItem.active)
     implicitHeight: Math.max(32, Config.barHeight - 4)
     implicitWidth: row.implicitWidth + 20
 
@@ -94,6 +98,7 @@ Rectangle {
         spacing: 5
 
         Repeater {
+            id: widgetRepeater
             model: island.widgets
             delegate: Loader {
                 required property string modelData
@@ -102,6 +107,7 @@ Rectangle {
                 onLoaded: {
                     if ("barRoot" in item) item.barRoot = island.barRoot;
                     if ("barWindow" in item) item.barWindow = island.barWindow;
+                    if (island.isMusicOnly) island._musicItem = item;
                 }
             }
         }

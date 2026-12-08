@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Io
 import Quickshell.Services.Mpris
 import "../Common"
 import "../components"
@@ -37,9 +38,41 @@ Item {
         return null;
     }
 
-    visible: activePlayer !== null
-    implicitWidth: musicBtn.implicitWidth
-    implicitHeight: musicBtn.implicitHeight
+    readonly property bool active: activePlayer !== null
+    visible: active
+    implicitWidth: active ? musicBtn.implicitWidth : 0
+    implicitHeight: active ? musicBtn.implicitHeight : 0
+
+    property string fallbackArtUrl: ""
+    property int _artVersion: 0
+    readonly property string artKey: activePlayer
+        ? ((activePlayer.trackTitle || "") + "|" + (activePlayer.trackArtist || "") + "|" + (activePlayer.trackAlbum || "") + "|" + (activePlayer.trackArtUrl || ""))
+        : ""
+
+    onArtKeyChanged: {
+        if (activePlayer && !activePlayer.trackArtUrl) {
+            mpdArtProc.running = false;
+            mpdArtProc.running = true;
+        } else {
+            fallbackArtUrl = "";
+        }
+    }
+
+    Process {
+        id: mpdArtProc
+        command: ["sh", "-c", "out=\"${XDG_RUNTIME_DIR:-/tmp}/dashq-mpd-art.img\"; if command -v rmpc >/dev/null 2>&1 && rmpc albumart -o \"$out\" >/dev/null 2>&1; then echo \"$out\"; else echo \"\"; fi"]
+        stdout: SplitParser {
+            onRead: line => {
+                var p = line.trim();
+                if (p !== "") {
+                    widget._artVersion += 1;
+                    widget.fallbackArtUrl = "file://" + p + "?v=" + widget._artVersion;
+                } else {
+                    widget.fallbackArtUrl = "";
+                }
+            }
+        }
+    }
 
     function formatTime(secs) {
         if (!secs || secs < 0 || isNaN(secs)) return "0:00";
@@ -143,7 +176,9 @@ Item {
                     id: albumArt
                     anchors.fill: parent
                     fillMode: Image.PreserveAspectCrop
-                    source: widget.activePlayer && widget.activePlayer.trackArtUrl ? widget.activePlayer.trackArtUrl : ""
+                    source: (widget.activePlayer && widget.activePlayer.trackArtUrl)
+                        ? widget.activePlayer.trackArtUrl
+                        : widget.fallbackArtUrl
                     visible: status === Image.Ready
                 }
 

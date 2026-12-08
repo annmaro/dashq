@@ -105,7 +105,8 @@ PanelWindow {
             }
         }
 
-        color: Theme.cSurfaceContainer
+        // Matches foot terminal opacity (~0.92 alpha * 0.70 window opacity = ~0.65)
+        color: Qt.rgba(Theme.cSurfaceSolid.r, Theme.cSurfaceSolid.g, Theme.cSurfaceSolid.b, 0.65)
         border.color: Qt.rgba(Theme.cOutline.r, Theme.cOutline.g, Theme.cOutline.b, 0.35)
         border.width: 1
         radius: pop.islandRadius
