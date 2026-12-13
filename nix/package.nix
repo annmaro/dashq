@@ -168,7 +168,11 @@ stdenvNoCC.mkDerivation {
     export PATH="$out/bin:\$PATH"
     case "\''${1:-}" in
       lock)
-        if ${lib.getExe quickshell} ipc -p "$out/share/quickshell/dashq" call lock lock >/dev/null 2>&1; then
+        lock_method="lock"
+        if [ "\''${2:-}" = "--force" ] || [ "\''${2:-}" = "-f" ]; then
+          lock_method="forceLock"
+        fi
+        if ${lib.getExe quickshell} ipc -p "$out/share/quickshell/dashq" call lock "$lock_method" >/dev/null 2>&1; then
           exit 0
         fi
         exec ${lib.getExe quickshell} -p "$out/share/quickshell/dashq/lock.qml"

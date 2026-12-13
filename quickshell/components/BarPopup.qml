@@ -27,10 +27,8 @@ PanelWindow {
     property real morph: isOpen ? 1.0 : 0.0
 
     Behavior on morph {
-        SpringAnimation {
-            spring: 5.0
-            damping: 0.35
-            epsilon: 0.002
+        Anim {
+            type: Anim.DefaultSpatial
         }
     }
 

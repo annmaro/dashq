@@ -15,6 +15,7 @@
       "center": [
         {
           "widgets": [
+            "widgets/LauncherWidget.qml",
             "widgets/PowerWidget.qml",
             "widgets/BrightnessWidget.qml",
             "widgets/VolumeWidget.qml"

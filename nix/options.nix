@@ -184,6 +184,12 @@ in
         default = false;
         description = "Whether to display seconds in the lockscreen clock.";
       };
+
+      inhibitOnFullscreenMedia = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Skip automatic dashq lock and inhibit Wayland idle while a video player or browser is playing media in fullscreen.";
+      };
     };
   };
 }

@@ -28,7 +28,10 @@ Item {
         stdout: SplitParser {
             onRead: data => {
                 var v = parseInt(data.trim());
-                if (!isNaN(v)) widget.brightnessPercent = v;
+                if (!isNaN(v)) {
+                    widget.brightnessPercent = v;
+                    AppState.saveBrightness(v);
+                }
             }
         }
     }
@@ -43,8 +46,11 @@ Item {
     PillButton {
         id: brightBtn
         barRoot: widget.barRoot
-        text: "󰃠 " + widget.brightnessPercent + "%"
-        fontFamily: "JetBrainsMono Nerd Font"
+        iconName: Icons.getBrightnessIcon(widget.brightnessPercent)
+        text: widget.brightnessPercent + "%"
+        bg: "transparent"
+        hoverBg: Qt.rgba(Theme.cSecondary.r, Theme.cSecondary.g, Theme.cSecondary.b, 0.18)
+        fg: Theme.cSecondary
         onClicked: if (widget.barRoot) widget.barRoot.togglePopup("brightness")
         onWheeled: wheel => {
             if (wheel.angleDelta.y > 0) {

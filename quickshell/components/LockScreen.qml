@@ -563,7 +563,7 @@ Scope {
                                         anchors.right: parent.right
                                         color: Theme.cOnSurface
                                         font.family: "DejaVu Sans"
-                                        font.pixelSize: 14
+                                        font.pixelSize: (echoMode === TextInput.Password && text.length > 0) ? 24 : 14
                                         echoMode: lockRoot.showPassword ? TextInput.Normal : TextInput.Password
                                         passwordCharacter: "•"
                                         enabled: !lockRoot.verifying

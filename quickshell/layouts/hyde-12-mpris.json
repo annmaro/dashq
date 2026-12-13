@@ -15,6 +15,7 @@
       "start": [
         {
           "widgets": [
+            "widgets/LauncherWidget.qml",
             "widgets/TaskbarWidget.qml",
             "widgets/MusicWidget.qml"
           ]

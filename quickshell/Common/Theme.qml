@@ -51,10 +51,13 @@ Singleton {
     readonly property color cOutline: (ov && ov.outline)
         ? ov.outline
         : (matugenObj ? matugenObj.outline : "#665c54")
+    readonly property color cOutlineVariant: (matugenObj && matugenObj.outlineVariant) ? matugenObj.outlineVariant : Qt.rgba(cOutline.r, cOutline.g, cOutline.b, 0.35)
     readonly property color cOnSurface: (ov && ov.onSurface)
         ? ov.onSurface
-        : (matugenObj && matugenObj.onSurface ? matugenObj.onSurface : "#ffffff")
-    readonly property color cOnSurfaceVar: (matugenObj && matugenObj.onSurfaceVariant) ? matugenObj.onSurfaceVariant : "#b0aeb8"
+        : (matugenObj && matugenObj.onSurface ? matugenObj.onSurface : (matugenObj && matugenObj.on_surface ? matugenObj.on_surface : "#ffffff"))
+    readonly property color cOnSurfaceVar: (matugenObj && matugenObj.onSurfaceVariant)
+        ? matugenObj.onSurfaceVariant
+        : (matugenObj && matugenObj.on_surface_variant ? matugenObj.on_surface_variant : "#b0aeb8")
 
     function loadMatugenColors() {
         var path = Config.matugenPath;

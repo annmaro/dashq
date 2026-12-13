@@ -1,3 +1,6 @@
 module Common
+singleton AnimTokens 1.0 AnimTokens.qml
 singleton Config 1.0 Config.qml
+singleton Icons 1.0 Icons.qml
+singleton AppState 1.0 State.qml
 singleton Theme 1.0 Theme.qml

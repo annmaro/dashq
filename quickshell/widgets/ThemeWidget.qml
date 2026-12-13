@@ -68,10 +68,9 @@ Item {
     PillButton {
         id: btn
         barRoot: widget.barRoot
-        text: "󰏘"
-        fontFamily: "JetBrainsMono Nerd Font"
-        fontSize: 16
-        bg: Theme.cSurfaceLow
+        iconName: "palette"
+        bg: "transparent"
+        hoverBg: Qt.rgba(Theme.cPrimary.r, Theme.cPrimary.g, Theme.cPrimary.b, 0.18)
         fg: Theme.cPrimary
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {

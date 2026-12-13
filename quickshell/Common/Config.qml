@@ -87,6 +87,7 @@ Singleton {
     property string lockBackgroundPath: ""
     property real lockBlurStrength: 0.85
     property bool lockShowSeconds: false
+    property bool lockInhibitOnFullscreenMedia: true
 
     property var _baseConfig: null
     property var _presetConfig: null
@@ -241,6 +242,9 @@ Singleton {
             }
             if (typeof base.lock.showSeconds === "boolean") {
                 lockShowSeconds = base.lock.showSeconds;
+            }
+            if (typeof base.lock.inhibitOnFullscreenMedia === "boolean") {
+                lockInhibitOnFullscreenMedia = base.lock.inhibitOnFullscreenMedia;
             }
         }
     }

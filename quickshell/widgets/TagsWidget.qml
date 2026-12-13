@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import "../Common"
+import "../components"
 
 Item {
     id: widget
@@ -98,14 +99,12 @@ Item {
                 implicitHeight: 12
                 implicitWidth: isActive ? 30 : (isOccupied ? 18 : 12)
                 Behavior on implicitWidth {
-                    SpringAnimation {
-                        spring: 4.5
-                        damping: 0.30
-                        epsilon: 0.5
+                    Anim {
+                        type: Anim.DefaultSpatial
                     }
                 }
                 Behavior on color {
-                    ColorAnimation { duration: 140 }
+                    CAnim {}
                 }
                 color: tagMa.containsMouse
                     ? Qt.rgba(Theme.cPrimary.r, Theme.cPrimary.g, Theme.cPrimary.b, 0.70)

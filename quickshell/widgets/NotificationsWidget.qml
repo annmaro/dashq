@@ -78,8 +78,12 @@ Item {
     PillButton {
         id: notifBtn
         barRoot: widget.barRoot
-        text: widget.notifications.length > 0 ? ("󰂚 " + widget.notifications.length) : "󰂜"
-        fontFamily: "JetBrainsMono Nerd Font"
+        iconName: widget.notifications.length > 0 ? "notifications_active" : "notifications"
+        iconFill: widget.notifications.length > 0 ? 1 : 0
+        text: widget.notifications.length > 0 ? String(widget.notifications.length) : ""
+        bg: "transparent"
+        hoverBg: Qt.rgba(Theme.cPrimary.r, Theme.cPrimary.g, Theme.cPrimary.b, 0.18)
+        fg: widget.notifications.length > 0 ? Theme.cPrimary : Theme.cOnSurface
         onClicked: if (widget.barRoot) widget.barRoot.togglePopup("notifications")
     }
 

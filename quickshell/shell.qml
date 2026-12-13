@@ -19,6 +19,8 @@ ShellRoot {
     readonly property int barHeightHint: Config.barHeight
     signal popupOpened(string name)
 
+    Component.onCompleted: AppState.init()
+
     Timer {
         id: hoverCloseTimer
         interval: 220
@@ -90,13 +92,45 @@ ShellRoot {
         lockScreenItem.lock();
     }
 
+    FullscreenMediaInhibitor {
+        id: mediaInhibitor
+    }
+
+    PanelWindow {
+        id: idleInhibitWindow
+        visible: Config.lockInhibitOnFullscreenMedia && mediaInhibitor.inhibited
+        implicitWidth: 1
+        implicitHeight: 1
+        color: "transparent"
+        exclusiveZone: 0
+        WlrLayershell.namespace: "dashq-idle-inhibitor"
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        mask: Region {}
+
+        IdleInhibitor {
+            window: idleInhibitWindow
+            enabled: idleInhibitWindow.visible
+        }
+    }
+
     IpcHandler {
         target: "lock"
         function lock(): void {
+            if (Config.lockInhibitOnFullscreenMedia && mediaInhibitor.inhibited) {
+                return;
+            }
+            root.lockScreen();
+        }
+        function forceLock(): void {
             root.lockScreen();
         }
         function isLocked(): bool {
             return lockScreenItem.locked;
+        }
+        function isInhibited(): bool {
+            return Config.lockInhibitOnFullscreenMedia && mediaInhibitor.inhibited;
         }
     }
 
@@ -193,12 +227,17 @@ ShellRoot {
                     anchors.left: parent.left
                     anchors.leftMargin: Config.barStyle === "macos" ? 10 : 12
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: Config.barStyle === "macos" ? 2 : 4
+                    spacing: Config.barStyle === "macos" ? 1 : 2
 
                     Repeater {
                         model: barWin.isIslandMode ? [] : Config.startWidgets
                         delegate: Loader {
                             required property string modelData
+                            readonly property bool widgetVisible: item !== null && item.visible
+                            Layout.preferredWidth: widgetVisible ? item.implicitWidth : 0
+                            Layout.preferredHeight: widgetVisible ? item.implicitHeight : 0
+                            Layout.minimumWidth: widgetVisible ? item.implicitWidth : 0
+                            Layout.maximumWidth: widgetVisible ? item.implicitWidth : 0
                             Layout.alignment: Qt.AlignVCenter
                             source: modelData
                             onLoaded: {
@@ -214,12 +253,17 @@ ShellRoot {
                     id: centerBox
                     visible: !barWin.isIslandMode && centerBox.implicitWidth > 0
                     anchors.centerIn: parent
-                    spacing: 5
+                    spacing: 2
 
                     Repeater {
                         model: barWin.isIslandMode ? [] : Config.centerWidgets
                         delegate: Loader {
                             required property string modelData
+                            readonly property bool widgetVisible: item !== null && item.visible
+                            Layout.preferredWidth: widgetVisible ? item.implicitWidth : 0
+                            Layout.preferredHeight: widgetVisible ? item.implicitHeight : 0
+                            Layout.minimumWidth: widgetVisible ? item.implicitWidth : 0
+                            Layout.maximumWidth: widgetVisible ? item.implicitWidth : 0
                             Layout.alignment: Qt.AlignVCenter
                             source: modelData
                             onLoaded: {
@@ -237,12 +281,17 @@ ShellRoot {
                     anchors.right: parent.right
                     anchors.rightMargin: Config.barStyle === "macos" ? 10 : 12
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: Config.barStyle === "macos" ? 3 : 5
+                    spacing: Config.barStyle === "macos" ? 1 : 2
 
                     Repeater {
                         model: barWin.isIslandMode ? [] : Config.endWidgets
                         delegate: Loader {
                             required property string modelData
+                            readonly property bool widgetVisible: item !== null && item.visible
+                            Layout.preferredWidth: widgetVisible ? item.implicitWidth : 0
+                            Layout.preferredHeight: widgetVisible ? item.implicitHeight : 0
+                            Layout.minimumWidth: widgetVisible ? item.implicitWidth : 0
+                            Layout.maximumWidth: widgetVisible ? item.implicitWidth : 0
                             Layout.alignment: Qt.AlignVCenter
                             source: modelData
                             onLoaded: {
@@ -258,7 +307,7 @@ ShellRoot {
                     visible: barWin.isIslandMode && Config.barStyle !== "dock"
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 8
+                    spacing: 6
 
                     Repeater {
                         model: barWin.isIslandMode ? (Config.barGroups.start || []) : []
@@ -278,7 +327,7 @@ ShellRoot {
                 RowLayout {
                     visible: barWin.isIslandMode
                     anchors.centerIn: parent
-                    spacing: 8
+                    spacing: 6
 
                     Repeater {
                         model: barWin.isIslandMode ? (Config.barGroups.center || []) : []
@@ -299,7 +348,7 @@ ShellRoot {
                     visible: barWin.isIslandMode && Config.barStyle !== "dock"
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 8
+                    spacing: 6
 
                     Repeater {
                         model: barWin.isIslandMode ? (Config.barGroups.end || []) : []

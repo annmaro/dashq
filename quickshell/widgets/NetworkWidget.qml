@@ -160,13 +160,11 @@ Item {
         id: netBtn
         barRoot: widget.barRoot
         bg: "transparent"
-        hoverBg: Qt.rgba(Theme.cPrimary.r, Theme.cPrimary.g, Theme.cPrimary.b, 0.25)
-        fg: Theme.cOnSurface
-        fontWeight: Font.Normal
-        fontFamily: "JetBrainsMono Nerd Font"
-        text: widget.ethernetConnected
-            ? "󰈀"
-            : widget.signalIcon(widget.activeSignal, widget.wifiEnabled, widget.activeSsid !== "")
+        hoverBg: Qt.rgba(Theme.cSecondary.r, Theme.cSecondary.g, Theme.cSecondary.b, 0.18)
+        fg: Theme.cSecondary
+        iconName: widget.ethernetConnected
+            ? "cable"
+            : (!widget.wifiEnabled ? "wifi_off" : Icons.getNetworkIcon(widget.activeSsid !== "" ? widget.activeSignal : 0))
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
                 Quickshell.execDetached(["footclient", "-e", "wlctl"]);

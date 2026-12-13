@@ -16,6 +16,7 @@
       "start": [
         {
           "widgets": [
+            "widgets/LauncherWidget.qml",
             "widgets/SysinfoWidget.qml",
             "widgets/CpuTempWidget.qml"
           ]

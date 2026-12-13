@@ -92,6 +92,9 @@ Item {
         id: musicBtn
         barRoot: widget.barRoot
         hoverPopupName: "music"
+        bg: "transparent"
+        hoverBg: Qt.rgba(Theme.cPrimary.r, Theme.cPrimary.g, Theme.cPrimary.b, 0.18)
+        fg: Theme.cOnSurface
         text: {
             var p = widget.activePlayer;
             if (!p) return "";

@@ -41,12 +41,11 @@ Item {
         id: weatherBtn
         barRoot: widget.barRoot
         bg: "transparent"
-        hoverBg: Qt.rgba(Theme.cPrimary.r, Theme.cPrimary.g, Theme.cPrimary.b, 0.25)
-        fg: Theme.cOnSurface
-        fontWeight: Font.Normal
-        fontFamily: "JetBrainsMono Nerd Font"
+        hoverBg: Qt.rgba(Theme.cSecondary.r, Theme.cSecondary.g, Theme.cSecondary.b, 0.18)
+        fg: Theme.cSecondary
         hoverPopupName: "weather"
-        text: (widget.weatherData.icon || "󰖐") + " " + (widget.weatherData.temp !== undefined ? widget.weatherData.temp : "--") + "°C"
+        iconName: Icons.getWeatherIcon(widget.weatherData.code !== undefined ? widget.weatherData.code : 2)
+        text: (widget.weatherData.temp !== undefined ? widget.weatherData.temp : "--") + "°C"
         onClicked: if (widget.barRoot) widget.barRoot.togglePopup("weather")
     }
 

@@ -12,7 +12,7 @@ RowLayout {
     PillButton {
         barRoot: widget.barRoot
         text: "File"
-        fontSize: 13
+        fontSize: 15
         fontWeight: Font.Normal
         bg: "transparent"
         fg: Theme.cOnSurface
@@ -22,7 +22,7 @@ RowLayout {
     PillButton {
         barRoot: widget.barRoot
         text: "Term"
-        fontSize: 13
+        fontSize: 15
         fontWeight: Font.Normal
         bg: "transparent"
         fg: Theme.cOnSurface
@@ -32,7 +32,7 @@ RowLayout {
     PillButton {
         barRoot: widget.barRoot
         text: "View"
-        fontSize: 13
+        fontSize: 15
         fontWeight: Font.Normal
         bg: "transparent"
         fg: Theme.cOnSurface
@@ -44,7 +44,7 @@ RowLayout {
     PillButton {
         barRoot: widget.barRoot
         text: "Help"
-        fontSize: 13
+        fontSize: 15
         fontWeight: Font.Normal
         bg: "transparent"
         fg: Theme.cOnSurface

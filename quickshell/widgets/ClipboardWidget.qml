@@ -38,8 +38,10 @@ Item {
     PillButton {
         id: clipBtn
         barRoot: widget.barRoot
-        text: "󰅌"
-        fontFamily: "JetBrainsMono Nerd Font"
+        iconName: "content_paste"
+        bg: "transparent"
+        hoverBg: Qt.rgba(Theme.cOnSurface.r, Theme.cOnSurface.g, Theme.cOnSurface.b, 0.12)
+        fg: Theme.cOnSurface
         onClicked: if (widget.barRoot) widget.barRoot.togglePopup("clipboard")
     }
 

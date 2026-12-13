@@ -34,10 +34,10 @@ Item {
     PillButton {
         id: btn
         barRoot: widget.barRoot
-        text: widget.updateCount > 0 ? ("󰮯 " + widget.updateCount) : "󰏗"
-        fontFamily: "JetBrainsMono Nerd Font"
-        fontSize: 14
-        bg: widget.updateCount > 0 ? Theme.cSecondary : Theme.cSurfaceLow
+        iconName: widget.updateCount > 0 ? "system_update_alt" : "inventory_2"
+        text: widget.updateCount > 0 ? String(widget.updateCount) : ""
+        bg: widget.updateCount > 0 ? Theme.cSecondary : "transparent"
+        hoverBg: widget.updateCount > 0 ? Qt.rgba(Theme.cSecondary.r, Theme.cSecondary.g, Theme.cSecondary.b, 0.85) : Qt.rgba(Theme.cOnSurface.r, Theme.cOnSurface.g, Theme.cOnSurface.b, 0.12)
         fg: widget.updateCount > 0 ? Theme.cOnPrimary : Theme.cOnSurface
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {

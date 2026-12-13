@@ -357,7 +357,10 @@ Item {
                     widget.hostName = s.host || "linux";
                     widget.desktopName = s.desktop || "mango";
                     widget.uptimeStr = s.uptime || "up 0m";
-                    if (typeof s.brightness === "number") widget.brightnessPct = s.brightness;
+                    if (typeof s.brightness === "number") {
+                        widget.brightnessPct = s.brightness;
+                        AppState.saveBrightness(s.brightness);
+                    }
                     widget.wifiEnabled = !!s.wifiEnabled;
                     widget.wifiSsid = s.wifiSsid || "";
                     widget.wifiSignal = s.wifiSignal || "";
@@ -452,9 +455,11 @@ Item {
     PillButton {
         id: ccBtn
         barRoot: widget.barRoot
-        text: "󰒓"
-        fontFamily: "JetBrainsMono Nerd Font"
-        fontSize: 16
+        iconName: "tune"
+        iconSize: 19
+        bg: "transparent"
+        hoverBg: Qt.rgba(Theme.cPrimary.r, Theme.cPrimary.g, Theme.cPrimary.b, 0.18)
+        fg: Theme.cPrimary
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
                 widget.openZeditor();
@@ -521,7 +526,7 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: ""
+                            text: ""
                             font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: 10
                             color: Theme.cPrimary
@@ -612,7 +617,7 @@ Item {
                                 if (widget.barRoot && typeof widget.barRoot.lockScreen === "function") {
                                     widget.barRoot.lockScreen();
                                 } else {
-                                    Quickshell.execDetached(["dashq-lock"]);
+                                    Quickshell.execDetached(["dashq-lock", "--force"]);
                                     if (widget.barRoot) widget.barRoot.activePopup = "";
                                 }
                             }

@@ -16,6 +16,7 @@
         {
           "shape": "leaf-inverse",
           "widgets": [
+            "widgets/LauncherWidget.qml",
             "widgets/TagsWidget.qml",
             "widgets/TaskbarWidget.qml"
           ]

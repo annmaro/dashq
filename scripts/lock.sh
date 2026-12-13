@@ -17,7 +17,12 @@ if [ ! -f "$DASHQ_QS_DIR/lock.qml" ]; then
   fi
 fi
 
-if "$QS_BIN" ipc -p "$DASHQ_QS_DIR" call lock lock >/dev/null 2>&1; then
+LOCK_METHOD="lock"
+if [ "${1:-}" = "--force" ] || [ "${1:-}" = "-f" ]; then
+  LOCK_METHOD="forceLock"
+fi
+
+if "$QS_BIN" ipc -p "$DASHQ_QS_DIR" call lock "$LOCK_METHOD" >/dev/null 2>&1; then
   exit 0
 fi
 

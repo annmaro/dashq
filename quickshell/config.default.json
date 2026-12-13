@@ -9,6 +9,10 @@
           "order": 10
         },
         {
+          "source": "widgets/SysinfoWidget.qml",
+          "order": 15
+        },
+        {
           "source": "widgets/CpuTempWidget.qml",
           "order": 20
         },
@@ -39,10 +43,6 @@
         {
           "source": "widgets/WeatherWidget.qml",
           "order": 20
-        },
-        {
-          "source": "widgets/SysinfoWidget.qml",
-          "order": 30
         },
         {
           "source": "widgets/ClipboardWidget.qml",
@@ -128,6 +128,7 @@
     "backgroundMode": "screenshot",
     "backgroundPath": "",
     "blurStrength": 0.85,
-    "showSeconds": false
+    "showSeconds": false,
+    "inhibitOnFullscreenMedia": true
   }
 }

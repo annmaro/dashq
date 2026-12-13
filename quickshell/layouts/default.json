@@ -3,20 +3,23 @@
     "style": "islands",
     "position": "top",
     "height": 40,
-    "opacity": 0.78,
-    "radius": 16,
-    "buttonRadius": 10,
+    "opacity": 0.85,
+    "radius": 20,
+    "buttonRadius": 14,
     "groupShape": "pill",
+    "borderStyle": "none",
     "margin": {
-      "top": 2,
+      "top": 4,
       "bottom": 0,
-      "horizontal": 6
+      "horizontal": 8
     },
     "groups": {
       "start": [
         {
           "widgets": [
             "widgets/LauncherWidget.qml",
+            "widgets/SysinfoWidget.qml",
+            "widgets/CpuTempWidget.qml",
             "widgets/TagsWidget.qml",
             "widgets/FocusedWidget.qml"
           ]
@@ -35,7 +38,6 @@
           "widgets": [
             "widgets/BatteryWidget.qml",
             "widgets/WeatherWidget.qml",
-            "widgets/SysinfoWidget.qml",
             "widgets/ClipboardWidget.qml",
             "widgets/BrightnessWidget.qml",
             "widgets/VolumeWidget.qml",
@@ -44,7 +46,11 @@
         },
         {
           "widgets": [
-            "widgets/TrayWidget.qml",
+            "widgets/TrayWidget.qml"
+          ]
+        },
+        {
+          "widgets": [
             "widgets/NotificationsWidget.qml",
             "widgets/ControlCenterWidget.qml"
           ]

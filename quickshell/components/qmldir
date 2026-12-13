@@ -1,4 +1,8 @@
 module components
+Anim 1.0 Anim.qml
+CAnim 1.0 CAnim.qml
+StateLayer 1.0 StateLayer.qml
+MaterialIcon 1.0 MaterialIcon.qml
 PillButton 1.0 PillButton.qml
 BarPopup 1.0 BarPopup.qml
 BarIsland 1.0 BarIsland.qml
@@ -7,3 +11,4 @@ ThemePopup 1.0 ThemePopup.qml
 BarPresetPopup 1.0 BarPresetPopup.qml
 LockScreen 1.0 LockScreen.qml
 PolkitDialog 1.0 PolkitDialog.qml
+FullscreenMediaInhibitor 1.0 FullscreenMediaInhibitor.qml

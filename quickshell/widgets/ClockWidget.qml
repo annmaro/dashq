@@ -13,7 +13,13 @@ Item {
     PillButton {
         id: clockBtn
         barRoot: widget.barRoot
-        fontWeight: Font.Bold
+        iconName: "calendar_month"
+        iconFill: 0
+        iconSize: 19
+        bg: "transparent"
+        hoverBg: Qt.rgba(Theme.cTertiary.r, Theme.cTertiary.g, Theme.cTertiary.b, 0.18)
+        fg: Theme.cTertiary
+        fontWeight: Font.DemiBold
         hoverPopupName: "clock"
         text: Qt.formatDateTime(clockTimer.now, "ddd d HH:mm")
         onClicked: if (widget.barRoot) widget.barRoot.togglePopup("clock")

@@ -10,9 +10,10 @@ PillButton {
     readonly property bool tempWarn: tempC > 80
 
     text: widget.tempC + "°C "
-    bg: widget.tempWarn ? Theme.cError : Theme.cPrimary
-    fg: widget.tempWarn ? Theme.cSurfaceSolid : Theme.cOnPrimary
-    fontWeight: widget.tempWarn ? Font.Bold : Font.DemiBold
+    bg: widget.tempWarn ? Theme.cError : "transparent"
+    hoverBg: widget.tempWarn ? Qt.rgba(Theme.cError.r, Theme.cError.g, Theme.cError.b, 0.85) : Qt.rgba(Theme.cOnSurface.r, Theme.cOnSurface.g, Theme.cOnSurface.b, 0.12)
+    fg: widget.tempWarn ? Theme.cOnPrimary : Theme.cOnSurface
+    fontWeight: widget.tempWarn ? Font.Bold : Font.Medium
 
     Process {
         id: tempProc

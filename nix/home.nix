@@ -37,6 +37,7 @@ let
         backgroundPath
         blurStrength
         showSeconds
+        inhibitOnFullscreenMedia
         ;
     };
   };

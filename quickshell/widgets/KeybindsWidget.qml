@@ -13,10 +13,9 @@ Item {
     PillButton {
         id: btn
         barRoot: widget.barRoot
-        text: "󰌌"
-        fontFamily: "JetBrainsMono Nerd Font"
-        fontSize: 16
-        bg: Theme.cSurfaceLow
+        iconName: "keyboard"
+        bg: "transparent"
+        hoverBg: Qt.rgba(Theme.cOnSurface.r, Theme.cOnSurface.g, Theme.cOnSurface.b, 0.12)
         fg: Theme.cOnSurface
         onClicked: Quickshell.execDetached(["fuzzel-keybinds"])
     }

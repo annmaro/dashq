@@ -1,4 +1,6 @@
+import QtQuick
 import Quickshell.Services.UPower
+import "../Common"
 import "../components"
 
 PillButton {
@@ -13,12 +15,13 @@ PillButton {
         }
         return null;
     }
+    readonly property int pct: batteryDevice ? Math.round(batteryDevice.percentage * 100) : 0
+    readonly property bool charging: batteryDevice ? (batteryDevice.state === UPowerDeviceState.Charging) : false
 
     visible: batteryDevice !== null
-    text: {
-        var b = batteryDevice;
-        if (!b) return "";
-        var pct = Math.round(b.percentage * 100);
-        return "󰁹 " + pct + "%";
-    }
+    iconName: Icons.getBatteryIcon(pct, charging, false)
+    text: pct + "%"
+    bg: "transparent"
+    hoverBg: Qt.rgba(Theme.cSecondary.r, Theme.cSecondary.g, Theme.cSecondary.b, 0.18)
+    fg: pct <= 15 && !charging ? Theme.cError : Theme.cSecondary
 }

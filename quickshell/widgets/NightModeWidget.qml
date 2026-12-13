@@ -31,10 +31,10 @@ Item {
     PillButton {
         id: btn
         barRoot: widget.barRoot
-        text: widget.active ? "󰖔" : "󰖙"
-        fontFamily: "JetBrainsMono Nerd Font"
-        fontSize: 16
-        bg: widget.active ? Theme.cPrimary : Theme.cSurfaceLow
+        iconName: widget.active ? "dark_mode" : "light_mode"
+        iconFill: widget.active ? 1 : 0
+        bg: widget.active ? Theme.cPrimary : "transparent"
+        hoverBg: widget.active ? Qt.rgba(Theme.cPrimary.r, Theme.cPrimary.g, Theme.cPrimary.b, 0.85) : Qt.rgba(Theme.cOnSurface.r, Theme.cOnSurface.g, Theme.cOnSurface.b, 0.12)
         fg: widget.active ? Theme.cOnPrimary : Theme.cOnSurface
         onClicked: {
             Quickshell.execDetached(["toggle-night-mode"]);

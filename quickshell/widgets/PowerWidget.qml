@@ -13,10 +13,9 @@ Item {
     PillButton {
         id: btn
         barRoot: widget.barRoot
-        text: "󰐥"
-        fontFamily: "JetBrainsMono Nerd Font"
-        fontSize: 16
-        bg: Theme.cSurfaceLow
+        iconName: "power_settings_new"
+        bg: "transparent"
+        hoverBg: Qt.rgba(Theme.cError.r, Theme.cError.g, Theme.cError.b, 0.18)
         fg: Theme.cError
         onClicked: Quickshell.execDetached(["fuzzel-logout"])
     }

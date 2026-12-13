@@ -21,9 +21,13 @@ Item {
         barRoot: widget.barRoot
         readonly property var sink: Pipewire.defaultAudioSink
         readonly property bool muted: sink && sink.audio ? sink.audio.muted : false
-        readonly property int volPct: sink && sink.audio ? Math.round(sink.audio.volume * 100) : 0
-        text: (muted ? "󰝟 " : volPct >= 50 ? "󰕾 " : volPct > 0 ? "󰖀 " : "󰕿 ") + volPct + "%"
-        fontFamily: "JetBrainsMono Nerd Font"
+        readonly property real volNorm: sink && sink.audio ? sink.audio.volume : 0
+        readonly property int volPct: Math.round(volNorm * 100)
+        iconName: Icons.getVolumeIcon(volNorm, muted)
+        text: volPct + "%"
+        bg: "transparent"
+        hoverBg: Qt.rgba(Theme.cSecondary.r, Theme.cSecondary.g, Theme.cSecondary.b, 0.18)
+        fg: Theme.cSecondary
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton && sink && sink.audio) {
                 sink.audio.muted = !sink.audio.muted;

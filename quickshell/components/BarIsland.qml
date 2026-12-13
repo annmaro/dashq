@@ -45,8 +45,8 @@ Rectangle {
         return 0;
     }
 
-    color: noChrome ? "transparent" : Theme.cSurfaceContainer
-    border.width: (effBorder === "solid" || effBorder === "dotted") ? 1 : (noChrome ? 0 : 1)
+    color: (noChrome || !hasVisibleWidget) ? "transparent" : Theme.cSurfaceContainer
+    border.width: (hasVisibleWidget && (effBorder === "solid" || effBorder === "dotted")) ? 1 : 0
     border.color: {
         if (effBorder === "dotted") return Qt.rgba(Theme.cPrimary.r, Theme.cPrimary.g, Theme.cPrimary.b, 0.55);
         if (effBorder === "solid") return Qt.rgba(Theme.cOutline.r, Theme.cOutline.g, Theme.cOutline.b, 0.55);
@@ -54,20 +54,44 @@ Rectangle {
         return Qt.rgba(Theme.cOutline.r, Theme.cOutline.g, Theme.cOutline.b, 0.28);
     }
 
-    readonly property bool isMusicOnly: widgets.length === 1 && widgets[0] === "widgets/MusicWidget.qml"
-    property var _musicItem: null
+    property bool hasVisibleWidget: false
+    property int _visVersion: 0
+    function recomputeVisible() {
+        var any = false;
+        for (var i = 0; i < widgetRepeater.count; i++) {
+            var ldr = widgetRepeater.itemAt(i);
+            if (ldr && ldr.widgetVisible) {
+                any = true;
+                break;
+            }
+        }
+        hasVisibleWidget = any;
+        _visVersion += 1;
+    }
 
-    visible: !isMusicOnly || (_musicItem !== null && _musicItem.active)
-    implicitHeight: Math.max(32, Config.barHeight - 4)
-    implicitWidth: row.implicitWidth + 20
+    function hasVisibleBefore(idx) {
+        var _v = _visVersion;
+        for (var i = 0; i < idx && i < widgetRepeater.count; i++) {
+            var ldr = widgetRepeater.itemAt(i);
+            if (ldr && ldr.widgetVisible) return true;
+        }
+        return false;
+    }
+
+    onWidgetsChanged: Qt.callLater(recomputeVisible)
+    opacity: hasVisibleWidget ? 1 : 0
+    enabled: hasVisibleWidget
+    clip: true
+    implicitHeight: hasVisibleWidget ? Math.max(32, Config.barHeight - 4) : 0
+    implicitWidth: hasVisibleWidget ? (row.implicitWidth + 14) : 0
 
     Behavior on color {
-        ColorAnimation { duration: 180 }
+        CAnim {}
     }
 
     // Top / bottom hairline border variants (from HyDE styles/borders/*.css)
     Rectangle {
-        visible: island.effBorder === "solid-top" || island.effBorder === "dotted-top"
+        visible: island.hasVisibleWidget && (island.effBorder === "solid-top" || island.effBorder === "dotted-top")
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -80,7 +104,7 @@ Rectangle {
     }
 
     Rectangle {
-        visible: island.effBorder === "solid-bottom" || island.effBorder === "dotted-bottom"
+        visible: island.hasVisibleWidget && (island.effBorder === "solid-bottom" || island.effBorder === "dotted-bottom")
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
@@ -95,19 +119,27 @@ Rectangle {
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 5
+        spacing: 0
 
         Repeater {
             id: widgetRepeater
             model: island.widgets
             delegate: Loader {
+                required property int index
                 required property string modelData
+                readonly property bool widgetVisible: item !== null && item.visible
+                onWidgetVisibleChanged: island.recomputeVisible()
+                Layout.preferredWidth: widgetVisible ? item.implicitWidth : 0
+                Layout.preferredHeight: widgetVisible ? item.implicitHeight : 0
+                Layout.minimumWidth: widgetVisible ? item.implicitWidth : 0
+                Layout.maximumWidth: widgetVisible ? item.implicitWidth : 0
+                Layout.leftMargin: (widgetVisible && island.hasVisibleBefore(index)) ? 2 : 0
                 Layout.alignment: Qt.AlignVCenter
                 source: "../" + modelData
                 onLoaded: {
                     if ("barRoot" in item) item.barRoot = island.barRoot;
                     if ("barWindow" in item) item.barWindow = island.barWindow;
-                    if (island.isMusicOnly) island._musicItem = item;
+                    island.recomputeVisible();
                 }
             }
         }
